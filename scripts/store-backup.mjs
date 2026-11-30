@@ -329,11 +329,16 @@ export function sanitizeBackupWarningCategories(warnings = []) {
   return Array.from(categories).sort();
 }
 
-function captureCommand(manifest, label, command, args, options = {}) {
+export function captureCommand(manifest, label, command, args, options = {}) {
   const planned = { label, command, args, cwd: path.relative(ROOT, options.cwd || ROOT) || '.', status: 'planned' };
   manifest.commands.push(planned);
-  if (options.dryRun) return { ok: true, stdout: '', stderr: '', planned: true };
-  const result = run(command, args, options);
+  if (options.dryRun) return { ok: true, stdout: '', stderr: '', planned: true, attempts: 0 };
+  let result = run(command, args, options);
+  let attempts = 1;
+  if (options.retryReadOnce && result.status !== 0) {
+    result = run(command, args, options);
+    attempts++;
+  }
   planned.status = result.status;
   if (result.status !== 0) {
     const failureDetail = options.failureDetail || result.stderr.trim() || result.error || `exit ${result.status}`;
@@ -341,7 +346,7 @@ function captureCommand(manifest, label, command, args, options = {}) {
   }
   if (options.stdoutFile && result.status === 0) writeText(options.stdoutFile, result.stdout, options);
   if (options.stderrFile && result.stderr) writeText(options.stderrFile, result.stderr, options);
-  return result;
+  return { ...result, attempts };
 }
 
 function captureGit(manifest, outputDir, options) {
@@ -495,9 +500,10 @@ function captureKv(manifest, outputDir, options) {
     const keysResult = captureCommand(manifest, `kv keys ${item.prefix}`, 'npx', item.commands[0][1], {
       ...options,
       cwd: WORKER_DIR,
-      stdoutFile: keysFile
+      stdoutFile: keysFile,
+      retryReadOnce: true
     });
-    manifest.kvListOperations += 1;
+    manifest.kvListOperations += keysResult.attempts;
     if (options.kvValues && item.valuesFile) {
       if (keysResult.status !== 0) throw new Error(`KV key inventory failed for required value family ${item.prefix}.`);
       let keys;
@@ -518,10 +524,11 @@ function captureKv(manifest, outputDir, options) {
         ], {
           ...options,
           cwd: WORKER_DIR,
-          stdoutFile: chunkValuesFile
+          stdoutFile: chunkValuesFile,
+          retryReadOnce: true
         });
+        manifest.kvValueBulkOperations += result.attempts;
         if (result.status !== 0) throw new Error(`KV value capture failed for ${item.prefix} chunk ${index + 1}/${chunks.length}.`);
-        manifest.kvValueBulkOperations += 1;
         let chunkValues;
         try {
           chunkValues = JSON.parse(fs.readFileSync(chunkValuesFile, 'utf8'));

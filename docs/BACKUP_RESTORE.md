@@ -389,6 +389,10 @@ notifications enabled. GitHub schedules can be delayed and are not a hard RPO
 clock; inspect the recorded snapshot timestamp and investigate failed or missed
 runs. UTC scheduling keeps the interval stable through daylight-saving changes.
 
+Capture retries a failed KV key listing or bulk value read once. The usage
+receipt counts both attempts. A second failure on a required read stops the
+snapshot before it can be archived.
+
 The capture workflow uses the repository's existing Cloudflare source credential
 for read operations and five environment secrets: `RECOVERY_AGE_IDENTITY`,
 `RECOVERY_ENCRYPTION_RECIPIENT`, `RECOVERY_ARCHIVE_URI`, `AWS_ACCESS_KEY_ID`, and
