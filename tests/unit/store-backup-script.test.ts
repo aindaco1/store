@@ -11,6 +11,7 @@ import {
   buildKvBackupPlan,
   backupCompletionDetails,
   chunkKvBackupKeys,
+  captureCommand,
   buildSecretInventory,
   createBackupSnapshot,
   discoverDownloadKeys,
@@ -121,6 +122,37 @@ preview_bucket_name = "store-downloads-preview"
     expect(chunkKvBackupKeys(keys).map((chunk) => chunk.length)).toEqual([100, 100, 5]);
     expect(chunkKvBackupKeys([])).toEqual([]);
     expect(chunkKvBackupKeys(keys, 500).map((chunk) => chunk.length)).toEqual([100, 100, 5]);
+  });
+
+  it.each([
+    { retryReadOnce: true, recover: true, attempts: 2, status: 0 },
+    { retryReadOnce: true, recover: false, attempts: 2, status: 1 },
+    { retryReadOnce: false, recover: true, attempts: 1, status: 1 }
+  ])('bounds capture retries and retains only successful stdout ($retryReadOnce, $recover)', ({
+    retryReadOnce, recover, attempts, status
+  }) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'store-kv-read-'));
+    const stdoutFile = path.join(dir, 'values.json');
+    const manifest = { commands: [], warnings: [] };
+    try {
+      const script = `
+        const fs = require('node:fs');
+        const subsequent = fs.existsSync('attempted');
+        fs.appendFileSync('attempted', 'x');
+        if (subsequent && ${recover}) console.log('{}');
+        else { console.log('partial'); process.exitCode = 1; }
+      `;
+      const result = captureCommand(manifest, 'read', process.execPath, ['-e', script], {
+        cwd: dir, stdoutFile, retryReadOnce
+      });
+      expect(result).toMatchObject({ attempts, status });
+      expect(fs.readFileSync(path.join(dir, 'attempted'), 'utf8')).toHaveLength(attempts);
+      expect(manifest.warnings).toHaveLength(status);
+      if (status === 0) expect(fs.readFileSync(stdoutFile, 'utf8').trim()).toBe('{}');
+      else expect(fs.existsSync(stdoutFile)).toBe(false);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it('reports aggregate snapshot duration and provider read usage without identifiers', () => {
