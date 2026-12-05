@@ -90,6 +90,15 @@ test.describe('Store Public Page Controls', () => {
     await clearCartStorage(page);
   });
 
+  test('Spanish storefront cards open the matching localized product', async ({ page }) => {
+    await gotoDomReady(page, '/es/');
+    const titleLink = page.locator('.store-product-card__title').getByText('Taza DUST WAVE', { exact: true });
+    await expect(titleLink).toHaveAttribute('href', '/es/products/dust-wave-mug/');
+    await titleLink.click();
+    await expect(page).toHaveURL(/\/es\/products\/dust-wave-mug\/$/);
+    await expect(page.locator('h1')).toContainText('Taza DUST WAVE');
+  });
+
   test('storefront grid uses wider cards and reserves two-line product titles', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 1000 });
     await gotoDomReady(page, '/');

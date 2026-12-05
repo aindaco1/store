@@ -1,6 +1,6 @@
 {%- assign current_lang = include.lang | default: page.lang | default: site.i18n.default_lang | default: site.lang | default: "en" -%}
 {%- assign default_lang = site.i18n.default_lang | default: site.lang | default: "en" -%}
-{%- assign platform_title = site.platform.name | default: site.title -%}
+{%- capture platform_title -%}{% include platform-display-title.html %}{%- endcapture -%}
 {%- assign site_base = site.platform.site_url | default: site.url -%}
 {%- assign is_store_product = false -%}
 {%- if page.collection == "products" or page.store_product == true -%}
@@ -47,7 +47,7 @@
 {%- endcapture -%}
 {%- assign raw_title_clean = raw_title | default: "" | strip -%}
 {%- assign platform_title_clean = platform_title | default: "" | strip -%}
-{%- capture title_prefix -%}{% if raw_title_clean != "" and raw_title_clean != platform_title_clean %}{{ raw_title | escape }} · {% endif %}{%- endcapture -%}
+{%- capture title_prefix -%}{% if raw_title_clean != "" and raw_title_clean != platform_title_clean %}{{ raw_title }} · {% endif %}{%- endcapture -%}
 {%- assign seo_title = title_prefix | append: platform_title | escape -%}
 {%- capture raw_description -%}{{ include.description | default: page.description | default: page.short_blurb | default: page.excerpt | default: page.content | default: site.description }}{%- endcapture -%}
 {%- assign seo_description = raw_description | strip_html | strip_newlines | replace: '  ', ' ' | strip | truncate: 160 -%}

@@ -1,7 +1,10 @@
 {%- assign product = include.product -%}
 {%- assign current_lang = include.lang | default: page.lang | default: site.i18n.default_lang | default: site.lang | default: "en" -%}
 {%- assign product_display_name = product.product_name | default: product.name | default: product.title -%}
+{%- assign product_translations = product.localized | default: product.translations -%}
+{%- assign translated_product = product_translations[current_lang] -%}
 {%- assign product_id = product.identifier | default: product.slug | default: product_display_name | slugify -%}
+{%- assign product_display_name = translated_product.name | default: product_display_name -%}
 {%- assign product_type = product.fulfillment_type | default: product.type | default: "physical" -%}
 {%- assign product_status = product.status | default: product.type -%}
 {%- assign unavailable_statuses = "archived,archive,draft,sold_out,sold-out,unavailable" | split: "," -%}
@@ -117,8 +120,9 @@
 {%- if selected_product_price <= 0 -%}
   {%- assign selected_is_free = true -%}
 {%- endif -%}
-{%- assign product_url = product.url | absolute_url -%}
-{%- assign desc_text = product.description | default: product.content | strip_html | strip -%}
+{%- assign product_path = product.localized_paths[current_lang] | default: product.url -%}
+{%- assign product_url = product_path | absolute_url -%}
+{%- assign desc_text = translated_product.description | default: product.description | default: product.content | strip_html | strip -%}
 {%- assign event_starts_at = "" -%}
 {%- assign event_venue = "" -%}
 {%- assign event_address = "" -%}
@@ -205,7 +209,7 @@
   data-store-collection-label="{{ product_collection_label | escape }}"
   data-store-category="{{ product_category | escape }}"
   data-store-category-label="{{ product_category_label | escape }}">
-  <a class="store-product-card__media" href="{{ product.url }}">
+  <a class="store-product-card__media" href="{{ product_path | relative_url }}">
     {%- capture product_image_sizes -%}{% include product-card-image-sizes.html src=product.image %}{%- endcapture -%}
     {%- if page.layout == 'product-preview' -%}
       {%- assign product_image_sizes = '(min-width: 761px) 420px, calc(100vw - 32px)' -%}
@@ -219,7 +223,7 @@
       <p class="store-product-card__eyebrow">{{ product_collection_label | escape }}</p>
       {%- endif -%}
       {%- if show_product_title -%}
-      <h2 class="store-product-card__title"><a href="{{ product.url }}">{{ product_display_name | escape }}</a></h2>
+      <h2 class="store-product-card__title"><a href="{{ product_path | relative_url }}">{{ product_display_name | escape }}</a></h2>
       {%- endif -%}
     </div>
     {%- endif -%}

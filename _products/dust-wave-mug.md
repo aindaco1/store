@@ -3,6 +3,11 @@ identifier: mug-1
 sku: mug-1
 name: DUST WAVE Mug
 description: "15 oz. glossy black mug with our mark and name. Suitable for any potable liquids."
+localized:
+  es:
+    name: Taza DUST WAVE
+    description: Taza negra brillante de 15 onzas con el logotipo y el nombre de DUST WAVE, para cualquier bebida.
+    body: Taza negra brillante de 15 onzas con nuestro logotipo y nombre. Apta para cualquier bebida.
 price: 20
 image: "/assets/images/dustwave-mug.png"
 type: physical

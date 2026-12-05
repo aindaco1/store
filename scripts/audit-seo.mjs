@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { auditPageMetadata } from '../shared/dust-wave-platform/packages/test-core/src/page-metadata.js';
 import { hasCanonicalSitemap } from '../shared/dust-wave-platform/packages/test-core/src/robots.js';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -197,12 +198,10 @@ for (const filePath of htmlFiles) {
     continue;
   }
 
-  const title = document.querySelector('title')?.textContent.trim() || '';
   const description = document.querySelector('meta[name="description"]')?.getAttribute('content')?.trim() || '';
   const lang = document.documentElement.getAttribute('lang') || '';
   const h1Count = document.querySelectorAll('h1').length;
 
-  if (!title) errors.push(`${route}: missing title`);
   if (!description || description.length < 40) errors.push(`${route}: missing or thin meta description`);
   if (!lang) errors.push(`${route}: missing html lang`);
   if (h1Count < 1) errors.push(`${route}: missing h1`);
@@ -220,18 +219,7 @@ for (const filePath of htmlFiles) {
     }
   }
 
-  for (const [selector, label] of [
-    ['meta[property="og:title"]', 'og:title'],
-    ['meta[property="og:url"]', 'og:url'],
-    ['meta[property="og:image"]', 'og:image'],
-    ['meta[name="twitter:card"]', 'twitter:card'],
-    ['meta[name="twitter:title"]', 'twitter:title']
-  ]) {
-    if (!document.querySelector(selector)?.getAttribute('content')) {
-      errors.push(`${route}: missing ${label}`);
-    }
-  }
-
+  errors.push(...auditPageMetadata(document, route));
   errors.push(...auditHreflang(document, {
     route, siteBase, lang, expectedLanguages: alternateLanguages.get(canonical)
   }));
