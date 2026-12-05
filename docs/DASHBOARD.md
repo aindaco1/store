@@ -289,6 +289,8 @@ Order support endpoints:
 
 ## Analytics
 
+Top campaign channels groups settled orders by their saved UTM medium. Each row shows its order count and scoped revenue. Untagged means the order has no recorded medium.
+
 Analytics reads order data from `/admin/store/analytics`, refreshes on tab load, and can be scoped to one canonical product. Product-filtered revenue uses the matching persisted line-item subtotals instead of attributing the entire mixed-product order to the selected product. Tip revenue sums persisted tips from settled orders only. When one product is selected, a mixed order's tip is allocated in proportion to that product's share of the persisted order subtotal.
 
 Current dashboard cards and tables cover:

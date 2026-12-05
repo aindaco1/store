@@ -151,6 +151,9 @@
   "orderSuccess": {{ site.data.i18n[lang].runtime.order_success | default: site.data.i18n.en.runtime.order_success | jsonify }},
   "software": {{ site.data.i18n[lang].software | default: site.data.i18n.en.software | jsonify }},
   "admin": {
+    {%- if include.admin_analytics %}
+    "campaignChannels": {{ site.data.i18n[lang].admin.campaignChannels | default: site.data.i18n.en.admin.campaignChannels | jsonify }},
+    {%- endif %}
     "pricingMode": {{ site.data.i18n[lang].admin.pricingMode | default: site.data.i18n.en.admin.pricingMode | jsonify }},
     "fixedPrice": {{ site.data.i18n[lang].admin.fixedPrice | default: site.data.i18n.en.admin.fixedPrice | jsonify }},
     "payWhatYouWant": {{ site.data.i18n[lang].admin.payWhatYouWant | default: site.data.i18n.en.admin.payWhatYouWant | jsonify }},

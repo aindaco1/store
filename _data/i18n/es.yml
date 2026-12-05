@@ -76,6 +76,15 @@ admin:
   tabs_label: Secciones de administración
   settings_help_label: Acerca de
   settings_title: Configuración
+  campaignChannels:
+    title: "Principales canales de campaña"
+    untagged: "Sin medio etiquetado"
+    email: "Correo electrónico"
+    social: "Redes sociales"
+    paid: "Publicidad de pago"
+    organic_search: "Búsqueda orgánica"
+    referral: "Referencia o socio"
+    other: "Otro medio etiquetado"
   store_analytics_short_title: Analitica
   store_marketing_short_title: Marketing
   store_orders_short_title: Pedidos

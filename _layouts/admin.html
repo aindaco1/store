@@ -1,5 +1,5 @@
 {%- assign current_lang = page.lang | default: site.i18n.default_lang | default: site.lang | default: "en" -%}
-{%- capture runtime_messages_json -%}{% include runtime-messages-json.html lang=current_lang %}{%- endcapture -%}
+{%- capture runtime_messages_json -%}{% include runtime-messages-json.html lang=current_lang admin_analytics=true %}{%- endcapture -%}
 {%- assign asset_version = site.time | date: "%s" -%}
 {%- assign admin_config = site["admin"] | default: empty -%}
 {%- assign admin_turnstile_site_key = admin_config.turnstile_site_key | default: "" | strip -%}

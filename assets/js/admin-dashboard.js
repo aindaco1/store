@@ -3324,6 +3324,11 @@
     breakdowns.appendChild(renderStoreAnalyticsBreakdown('Order status', dataBreakdowns.status || [], true));
     breakdowns.appendChild(renderStoreAnalyticsBreakdown('Payment status', dataBreakdowns.payment || [], true));
     breakdowns.appendChild(renderStoreAnalyticsBreakdown('Referral codes', dataBreakdowns.referral || [], true, referralLabels));
+    var channelLabels = config.i18n?.messages?.admin?.campaignChannels || {};
+    var channels = (dataBreakdowns.channel || []).map(function(row) {
+      return Object.assign({}, row, { key: channelLabels[row.key] || row.key });
+    });
+    breakdowns.appendChild(renderStoreAnalyticsBreakdown(channelLabels.title || 'Top campaign channels', channels, true));
     breakdowns.appendChild(renderStoreAnalyticsBreakdown('UTM sources', dataBreakdowns.utmSource || [], true));
     breakdowns.appendChild(renderStoreAnalyticsBreakdown('UTM mediums', dataBreakdowns.utmMedium || [], true));
     breakdowns.appendChild(renderStoreAnalyticsBreakdown('UTM campaigns', dataBreakdowns.utmCampaign || [], true));

@@ -8,6 +8,22 @@ import {
 } from '../../worker/src/index.js';
 
 describe('Store admin analytics', () => {
+  it('groups settled order amounts by tagged campaign medium', () => {
+    const order = (token: string, medium: string, cents: number, status = 'confirmed') => ({
+      orderToken: token, status, totals: { totalCents: cents },
+      payment: { status: status === 'confirmed' ? 'succeeded' : 'pending' },
+      attribution: { utm_medium: medium }
+    });
+    const result = buildAdminStoreAnalyticsPayload({ orders: [
+      order('a', 'Newsletter', 700), order('b', 'email', 500), order('c', '', 300),
+      order('d', 'social', 400, 'pending')
+    ] });
+    expect(result.breakdowns.channel).toEqual([
+      { key: 'email', count: 2, quantity: 2, revenueCents: 1200 },
+      { key: 'untagged', count: 1, quantity: 1, revenueCents: 300 }
+    ]);
+  });
+
   it('counts every ticket-like product row in ticket totals', () => {
     const payload = buildAdminStoreAnalyticsPayload({
       orders: [

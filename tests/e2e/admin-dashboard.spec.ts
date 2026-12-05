@@ -1514,6 +1514,7 @@ function storeAnalyticsPayload(params: Record<string, string> = {}) {
         status: quantity ? [{ key: 'confirmed', count: 1, quantity: 1, revenueCents }] : [],
         payment: quantity ? [{ key: 'paid', count: 1, quantity: 1, revenueCents }] : [],
         referral: quantity ? [{ key: ticketSelected ? 'flyer-crew' : 'direct', count: 1, quantity: 1, revenueCents }] : [],
+        channel: quantity ? [{ key: ticketSelected ? 'social' : 'untagged', count: 1, quantity: 1, revenueCents }] : [],
         utmSource: [],
         utmMedium: [],
         utmCampaign: [],
@@ -1560,6 +1561,10 @@ function storeAnalyticsPayload(params: Record<string, string> = {}) {
       ],
       utmSource: [
         { key: 'dustwave', count: 1, quantity: 1, revenueCents: 1200 }
+      ],
+      channel: [
+        { key: 'social', count: 1, quantity: 1, revenueCents: 1200 },
+        { key: 'untagged', count: 1, quantity: 1, revenueCents: 500 }
       ],
       utmMedium: [
         { key: 'social', count: 1, quantity: 1, revenueCents: 1200 }
@@ -2487,6 +2492,9 @@ test.describe('Admin Dashboard', () => {
     const tipRevenueCard = page.locator('#admin-store-analytics-results .admin-stat-card').filter({ hasText: 'Tip Revenue' });
     await expect(tipRevenueCard).toContainText('$1.70');
     await expect(page.locator('#admin-store-analytics-results')).toContainText('Fronteras Screening');
+    const channelCard = page.locator('.admin-store-analytics__breakdown').filter({ hasText: 'Top campaign channels' });
+    await expect(channelCard).toContainText('Social');
+    await expect(channelCard).toContainText('No tagged medium');
     await expect(page.locator('#admin-store-analytics-results')).toContainText('Referral codes');
 	    await expect(page.locator('#admin-store-analytics-results')).toContainText('Flyer Crew (flyer-crew)');
 	    expect(Date.now() - analyticsStartedAt).toBeLessThanOrEqual(performanceBudgets.tableRenderMs);
@@ -2513,6 +2521,8 @@ test.describe('Admin Dashboard', () => {
     await expect.poll(() => calls.storeAnalytics.some((call) => call.product === 'fronteras-ticket')).toBe(true);
     await expect(page.locator('#admin-store-analytics-results')).toContainText('$12');
     await expect(tipRevenueCard).toContainText('$1.20');
+    await expect(channelCard.locator('li')).toHaveCount(1);
+    await expect(channelCard).toContainText('Social');
     await expect(page.locator('#admin-store-analytics-results')).toContainText('Fronteras Screening');
     await expect(page.locator('#admin-store-analytics-results')).not.toContainText('Fronteras Download');
     await page.locator('#admin-store-analytics-results').getByRole('button', { name: 'Export CSV' }).click();

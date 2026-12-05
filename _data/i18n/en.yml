@@ -76,6 +76,15 @@ admin:
   tabs_label: Admin sections
   settings_help_label: About
   settings_title: Settings
+  campaignChannels:
+    title: "Top campaign channels"
+    untagged: "No tagged medium"
+    email: "Email"
+    social: "Social"
+    paid: "Paid advertising"
+    organic_search: "Organic search"
+    referral: "Referral or partner"
+    other: "Other tagged medium"
   store_analytics_short_title: Analytics
   store_marketing_short_title: Marketing
   store_orders_short_title: Orders

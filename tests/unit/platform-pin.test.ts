@@ -4,9 +4,9 @@ import { describe, expect, it } from 'vitest';
 
 const repositoryRoot = process.cwd();
 const platformRoot = `${repositoryRoot}/shared/dust-wave-platform`;
-const expectedCommit = '6ea9c2da6b97ad70bfb39d137ad9c09c88b5539d';
+const expectedCommit = '7775e1b5dd4064a04a02b2b3821768c6592b938b';
 const expectedVersions = {
-  "@dustwave/platform-workspace": "0.63.0",
+  "@dustwave/platform-workspace": "0.65.0",
   "@dustwave/admin-shell": "0.20.2",
   "@dustwave/document-core": "0.2.0",
   "@dustwave/build-core": "0.2.0",
@@ -21,7 +21,7 @@ const expectedVersions = {
   "@dustwave/tax-core": "0.4.1",
   "@dustwave/test-core": "0.6.0",
   "@dustwave/timed-text": "0.11.2",
-  "@dustwave/worker-core": "0.20.0"
+  "@dustwave/worker-core": "0.22.0"
 };
 
 function readJson(relativePath: string) {

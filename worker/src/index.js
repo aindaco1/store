@@ -1,3 +1,4 @@
+import { campaignChannel } from '../../shared/dust-wave-platform/packages/worker-core/src/campaign-channel.js';
 import { escapeIcsText, foldIcsLine } from '../../shared/dust-wave-platform/packages/worker-core/src/icalendar.js';
 import { base64Encode } from '../../shared/dust-wave-platform/packages/worker-core/src/crypto.js';
 import { sourceCommand, sourceCheckpointEnv, withStoreSource } from './software-source.js';
@@ -13269,6 +13270,7 @@ function buildAdminStoreAnalyticsPayload(ordersPayload = {}) {
   const paymentBreakdown = new Map();
   const referralBreakdown = new Map();
   const utmSourceBreakdown = new Map();
+  const channelBreakdown = new Map();
   const utmMediumBreakdown = new Map();
   const utmCampaignBreakdown = new Map();
   const utmContentBreakdown = new Map();
@@ -13304,6 +13306,7 @@ function buildAdminStoreAnalyticsPayload(ordersPayload = {}) {
     const attribution = normalizeAdminStoreOrderAttribution(order.attribution || {});
     incrementStoreAnalyticsBreakdown(referralBreakdown, attribution.ref || 'direct', 1, orderRevenue);
     incrementStoreAnalyticsBreakdown(utmSourceBreakdown, attribution.utmSource || 'none', 1, orderRevenue);
+    incrementStoreAnalyticsBreakdown(channelBreakdown, campaignChannel(attribution.utmMedium), 1, orderRevenue);
     incrementStoreAnalyticsBreakdown(utmMediumBreakdown, attribution.utmMedium || 'none', 1, orderRevenue);
     incrementStoreAnalyticsBreakdown(utmCampaignBreakdown, attribution.utmCampaign || 'none', 1, orderRevenue);
     incrementStoreAnalyticsBreakdown(utmContentBreakdown, attribution.utmContent || 'none', 1, orderRevenue);
@@ -13343,6 +13346,7 @@ function buildAdminStoreAnalyticsPayload(ordersPayload = {}) {
       payment: storeAnalyticsBreakdownRows(paymentBreakdown),
       referral: storeAnalyticsBreakdownRows(referralBreakdown),
       utmSource: storeAnalyticsBreakdownRows(utmSourceBreakdown),
+      channel: storeAnalyticsBreakdownRows(channelBreakdown),
       utmMedium: storeAnalyticsBreakdownRows(utmMediumBreakdown),
       utmCampaign: storeAnalyticsBreakdownRows(utmCampaignBreakdown),
       utmContent: storeAnalyticsBreakdownRows(utmContentBreakdown)
