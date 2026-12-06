@@ -4086,6 +4086,105 @@ test.describe('Admin Dashboard', () => {
     });
   });
 
+  test('pages matching orders independently of fulfillment rows and exports all filtered orders and attendees', async ({ page }) => {
+    await routeAdminWorker(page);
+    const ids = Array.from({ length: 127 }, (_, index) => 'order-' + String(index).padStart(3, '0'));
+    const requests: [number, number][] = [];
+    const filtered = (q: string | null) => q ? ids.slice(0, 38) : ids;
+    await page.route(`${WORKER_BASE}/admin/store/orders?**`, route => {
+      const params = new URL(route.request().url()).searchParams;
+      const cursor = Number(params.get('cursor'));
+      const limit = Number(params.get('limit'));
+      requests.push([cursor, limit]);
+      const matches = filtered(params.get('q'));
+      const batch = matches.slice(cursor, cursor + limit);
+      return route.fulfill({ headers: JSON_HEADERS, json: {
+        orders: batch.map(orderToken => ({ orderToken, items: [] })),
+        page: { nextCursor: cursor + limit < matches.length ? cursor + limit : null,
+          matched: 2 * matches.length, matchedOrders: matches.length }
+      } });
+    });
+    const csvRequests: Record<string, string>[] = [];
+    await page.route(/\/admin\/store\/(orders|attendees)\.csv\?/, route => {
+      const url = new URL(route.request().url());
+      csvRequests.push(Object.fromEntries(url.searchParams));
+      return route.fulfill({ headers: { ...JSON_HEADERS, 'content-type': 'text/csv' },
+        body: ['order', ...filtered(url.searchParams.get('q'))].join('\n') });
+    });
+    await gotoDomReady(page, '/admin/?admin_login=orders-row-controls');
+    await selectAdminSection(page, 'Orders');
+    const control = page.locator('[data-table-rows="orders"]');
+    const count = page.locator('[data-table-count="orders"]');
+    const rows = page.locator('#admin-store-orders-results tbody tr');
+    const more = page.locator('#admin-store-orders-next');
+    await expect(count).toHaveText('1–25 of 127 orders');
+    await control.getByRole('button', { name: '50' }).click();
+    await expect(rows).toHaveCount(50);
+    await more.click();
+    await expect(count).toHaveText('1–100 of 127 orders');
+    await more.click();
+    await expect(rows).toHaveCount(127);
+    await expect(more).toBeHidden();
+    await control.getByRole('button', { name: 'All' }).click();
+    await expect.poll(() => requests.slice(-2)).toEqual([[0, 100], [100, 100]]);
+    await expect(count).toHaveAttribute('aria-busy', 'false');
+    await expect(count).toHaveText('127 orders');
+    await control.getByRole('button', { name: '100' }).click();
+    await expect(rows).toHaveCount(100);
+    await expect(more).toBeVisible();
+    await control.getByRole('button', { name: '25' }).click();
+    await page.locator('#admin-store-order-query').fill('ticket');
+    await expect(count).toHaveText('1–25 of 38 orders');
+    for (const button of ['orders', 'attendees']) {
+      const [download] = await Promise.all([
+        page.waitForEvent('download'), page.locator('#admin-store-' + button + '-export').click()
+      ]);
+      expect(csvRequests.at(-1)).toEqual({ q: 'ticket', status: 'confirmed' });
+      const lines = fs.readFileSync((await download.path())!, 'utf8').trimEnd().split('\n');
+      expect(lines).toHaveLength(39);
+      expect(lines.at(-1)).toBe('order-037');
+    }
+    await more.click();
+    await expect(count).toHaveText('38 orders');
+    await expect(more).toBeHidden();
+  });
+
+  test('discards an unfinished All page when the order filters change', async ({ page }) => {
+    await routeAdminWorker(page);
+    let releasePage!: () => void;
+    const paused = new Promise<void>(resolve => { releasePage = resolve; });
+    let waiting = false;
+    await page.route(`${WORKER_BASE}/admin/store/orders?**`, async route => {
+      const params = new URL(route.request().url()).searchParams;
+      const oldPage = Number(params.get('cursor')) > 0;
+      if (oldPage) {
+        waiting = true;
+        await paused;
+      }
+      const filtered = params.get('q') === 'new';
+      await route.fulfill({ headers: JSON_HEADERS, json: {
+        orders: [{ orderToken: filtered ? 'new-match' : 'old-match', items: [] }],
+        page: { matchedOrders: filtered ? 1 : 2, nextCursor: filtered || oldPage ? null : 1 }
+      } });
+    });
+    await gotoDomReady(page, '/admin/?admin_login=orders-row-controls');
+    await selectAdminSection(page, 'Orders');
+    const results = page.locator('#admin-store-orders-results');
+    await expect(results).toContainText('old-match');
+    await page.getByRole('group', { name: 'Rows' }).getByRole('button', { name: 'All' }).click();
+    await expect.poll(() => waiting).toBe(true);
+    try {
+      await page.locator('#admin-store-order-query').fill('new');
+      await expect(results).toContainText('new-match');
+    } finally {
+      const finished = page.waitForResponse(response => new URL(response.url()).searchParams.get('cursor') === '1');
+      releasePage();
+      await finished;
+    }
+    await expect(results).not.toContainText('old-match');
+    await expect(page.locator('[data-table-count="orders"]')).toHaveText('1 order');
+  });
+
   test('keeps RSVP responses and actions inside the desktop orders table', async ({ page }) => {
     await routeAdminWorker(page);
     await page.setViewportSize({ width: 1366, height: 768 });
@@ -4239,6 +4338,8 @@ test.describe('Admin Dashboard', () => {
 	    await expect(page.locator('#admin-tab-addons')).toHaveCount(0);
     await expect(page.locator('#admin-tab-store-orders')).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('#admin-panel-store-orders')).toBeVisible();
+    await expect(page.getByRole('group', { name: 'Filas' }).getByRole('button', { name: 'Todas' })).toBeVisible();
+    await expect(page.locator('[data-table-count="orders"]')).toHaveText(/\d+ pedidos/);
     await expect(page.locator('#admin-tab-store-analytics')).toBeVisible();
 	    await expect(page.locator('#admin-tab-store-marketing')).toBeVisible();
 	    await expect(page.locator('#admin-tab-store-products')).toBeVisible();
@@ -4258,9 +4359,12 @@ test.describe('Admin Dashboard', () => {
     await reloadAdmin('/admin/?admin_login=persist-token-orders');
     await selectAdminSection(page, 'Orders');
     await expect(page.locator('#admin-panel-store-orders')).toBeVisible();
+    const fiftyRows = page.getByRole('group', { name: 'Rows' }).getByRole('button', { name: '50' });
+    await fiftyRows.click();
     await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('store-admin-dashboard-state:v1') || '{}').tab)).toBe('store-orders');
 
     await reloadAdmin('/admin/?admin_login=persist-token-orders-refresh');
+    await expect(fiftyRows).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#admin-tab-store-orders')).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('#admin-panel-store-orders')).toBeVisible();
 

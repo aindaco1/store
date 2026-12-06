@@ -4,10 +4,10 @@ import { describe, expect, it } from 'vitest';
 
 const repositoryRoot = process.cwd();
 const platformRoot = `${repositoryRoot}/shared/dust-wave-platform`;
-const expectedCommit = 'fc1362794c8ee244aa1d912658ecbc7f8246ec71';
+const expectedCommit = '99da55e03b43c60c9d6630d485cbb91f229aed77';
 const expectedVersions = {
-  "@dustwave/platform-workspace": "0.66.0",
-  "@dustwave/admin-shell": "0.20.2",
+  "@dustwave/platform-workspace": "0.67.0",
+  "@dustwave/admin-shell": "0.21.0",
   "@dustwave/document-core": "0.2.0",
   "@dustwave/build-core": "0.2.0",
   "@dustwave/design-core": "0.3.1",
@@ -75,6 +75,7 @@ describe('shared platform pin', () => {
       'packages/tax-core/src/open-us-tax.js',
       'packages/tax-core/data/us-postal.json',
       'packages/tax-core/data/open-us-tax.json',
+      'packages/admin-shell/src/table-rows-browser.js',
       'packages/admin-shell/src/tabs-browser.js',
       'packages/admin-shell/src/dirty-controls-browser.js',
       'packages/admin-shell/src/editor-media-browser.js',

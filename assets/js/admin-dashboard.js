@@ -36,6 +36,7 @@
   var settingsSections = [];
   var marketingSettingsSection = null;
   var adminDashboardStateStorageKey = 'store-admin-dashboard-state:v1';
+  var tableRows = window.DustWaveAdminShellTableRows;
   var adminDashboardState = readAdminDashboardState();
   var currentSettingsSection = normalizedSettingsSectionIndex(adminDashboardState.settingsSection);
   var settingsLoaded = false;
@@ -77,7 +78,6 @@
   var storeOrderPayloadCache = new Map();
   var storeOrderNextCursor = null;
   var storeOrderLoadTimer = null;
-  var storeOrderRenderTimer = null;
   var storeOrderLoadRequestCounter = 0;
   var storeEventFollowupPreviewTimer = null;
   var storeEventFollowupPreviewRequestCounter = 0;
@@ -213,6 +213,7 @@
     if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
     return {
       tab: sanitizedAdminStateValue(value.tab),
+      orderRows: sanitizedAdminStateValue(value.orderRows),
       settingsSection: normalizedSettingsSectionIndex(value.settingsSection)
     };
   }
@@ -2374,14 +2375,12 @@
     return $all('[data-admin-user-card]', root).map(readAdminUserCard);
   }
 
-  function orderFilters(cursor) {
+  function orderFilters() {
     return {
       status: ($('#admin-store-order-status') || {}).value || 'confirmed',
       fulfillment: ($('#admin-store-order-fulfillment') || {}).value || 'all',
       product: ($('#admin-store-order-product') || {}).value || '',
-      q: (($('#admin-store-order-query') || {}).value || '').trim(),
-      cursor: cursor || 0,
-      limit: 25
+      q: (($('#admin-store-order-query') || {}).value || '').trim()
     };
   }
 
@@ -2418,18 +2417,6 @@
     return {
       product: ($('#admin-store-analytics-product') || {}).value || ''
     };
-  }
-
-  function storeOrderCacheKey(params) {
-    var source = params || {};
-    return JSON.stringify({
-      status: String(source.status || 'confirmed'),
-      fulfillment: String(source.fulfillment || 'all'),
-      product: String(source.product || ''),
-      q: String(source.q || '').trim().toLowerCase(),
-      cursor: Number(source.cursor || 0) || 0,
-      limit: Number(source.limit || 25) || 25
-    });
   }
 
   function clearStoreOrderCache() {
@@ -4344,10 +4331,6 @@
     }, {});
   }
 
-  function getStoreOrderSearchQuery() {
-    return String(($('#admin-store-order-query') || {}).value || '').trim().toLowerCase();
-  }
-
   function getStoreOrdersFromPayload(data) {
     if (Array.isArray(data?.orders) && data.orders.length) return data.orders;
     var rowsByToken = getStoreOrderRowsByToken(data?.fulfillments || []);
@@ -4494,8 +4477,6 @@
 
   function renderCurrentStoreOrders() {
     var status = $('#admin-store-orders-status');
-    var query = getStoreOrderSearchQuery();
-    var productId = String(($('#admin-store-order-product') || {}).value || '');
     var source = currentStoreOrdersPayload || {
       orders: [],
       fulfillments: [],
@@ -4509,23 +4490,29 @@
     };
     renderStoreOrders(normalized, false);
     var next = $('#admin-store-orders-next');
-    if (next) next.hidden = storeOrderNextCursor === null || storeOrderNextCursor === undefined;
-    if (query || productId) {
-      var visible = Array.isArray(normalized.orders) ? normalized.orders.length : 0;
-      var matched = source.page && source.page.matchedOrders !== undefined
-        ? Number(source.page.matchedOrders || 0)
-        : visible;
-      setStatus(status, 'Showing ' + formatNumber(visible) + ' of ' + formatNumber(matched) + ' matching orders.');
-    } else {
-      setStatus(status, '');
-    }
+    var shown = normalized.orders.length;
+    var total = source.page?.matchedOrders ?? source.totals?.orders;
+    if (next) next.hidden = storeOrderNextCursor == null || (total != null && !tableRows.hasMore(shown, total));
+    tableRows.updateCount($('[data-table-count="orders"]'), {
+      shown: shown, total: total,
+      formatTotal: function(value) {
+        return localizedAdminText(value === 1 ? 'oneOrder' : 'orderCount', { count: formatNumber(value) });
+      },
+      formatRange: function(visible, label) {
+        return localizedAdminText('tableVisibleRange', { shown: formatNumber(visible), total: label });
+      }
+    });
+    setStatus(status, '');
   }
 
   function loadStoreOrders(options) {
     var opts = options || {};
+    clearTimeout(storeOrderLoadTimer);
     var status = $('#admin-store-orders-status');
-    var params = orderFilters(opts.cursor || 0);
-    var cacheKey = storeOrderCacheKey(params);
+    var size = tableRows.normalizeSize(adminDashboardState.orderRows);
+    var filters = orderFilters();
+    var params = { ...filters, limit: size === 'all' ? 100 : Number(size), cursor: opts.cursor || 0 };
+    var cacheKey = JSON.stringify([filters, size]);
     var cachedPayload = storeOrderPayloadCache.get(cacheKey);
     var requestId = ++storeOrderLoadRequestCounter;
     if (!opts.force && !opts.append && cachedPayload) {
@@ -4542,8 +4529,11 @@
       if (cachedPayload.watermark) params.watermark = cachedPayload.watermark;
     }
 
+    var next = $('#admin-store-orders-next');
+    if (next) next.hidden = true;
+    tableRows.updateCount($('[data-table-count="orders"]'), { shown: null });
     setStatus(status, opts.append ? 'Loading more orders...' : 'Loading Store orders...');
-    return requestJson('/admin/store/orders', { params: params }).then(function(data) {
+    return requestJson('/admin/store/orders', { params: params }).then(async function(data) {
       if (requestId !== storeOrderLoadRequestCounter) return data;
       syncStoreProductFilterOptions(
         $('#admin-store-order-product'),
@@ -4566,6 +4556,15 @@
         setStatus(status, localizedAdminText('ordersUnchanged'));
         return refreshed;
       }
+      var cursor = params.cursor;
+      while (size === 'all' && data.page?.nextCursor != null) {
+        var offset = Number(data.page.nextCursor);
+        if (!Number.isSafeInteger(offset) || offset <= cursor) throw new Error(localizedAdminText('invalidOrderPage'));
+        cursor = offset;
+        var page = await requestJson('/admin/store/orders', { params: { ...filters, limit: params.limit, cursor: cursor } });
+        if (requestId !== storeOrderLoadRequestCounter) return null;
+        data = mergeStoreOrderPayload(data, page);
+      }
       storeOrdersLoaded = true;
       storeOrderNextCursor = data.page ? data.page.nextCursor : null;
       currentStoreOrdersPayload = opts.append
@@ -4576,31 +4575,37 @@
       return data;
     }).catch(function(error) {
       if (requestId !== storeOrderLoadRequestCounter) return null;
+      if (opts.append) renderCurrentStoreOrders();
+      else {
+        currentStoreOrdersPayload = null;
+        storeOrderNextCursor = null;
+        storeOrdersLoaded = false;
+        clear($('#admin-store-orders-results'));
+        clear($('#admin-store-orders-summary'));
+        $('#admin-store-orders-attendance').hidden = true;
+        var count = $('[data-table-count="orders"]');
+        count.textContent = '';
+        count.setAttribute('aria-busy', 'false');
+      }
       setStatus(status, formatError(error), true);
       return null;
     });
   }
 
-  function scheduleStoreOrderRender() {
-    clearTimeout(storeOrderRenderTimer);
-    storeOrderRenderTimer = setTimeout(function() {
-      loadStoreOrders();
-    }, 350);
-  }
-
-  function scheduleStoreOrderLoad() {
+  function scheduleStoreOrderLoad(event) {
+    // A response for the old filters may arrive before the debounce fires.
+    ++storeOrderLoadRequestCounter;
+    storeOrderNextCursor = null;
+    $('#admin-store-orders-next').hidden = true;
     clearTimeout(storeOrderLoadTimer);
-    storeOrderLoadTimer = setTimeout(function() {
-      loadStoreOrders();
-    }, 150);
+    var delay = event.target.name === 'q' ? 350 : 150;
+    storeOrderLoadTimer = setTimeout(loadStoreOrders, delay);
   }
 
   function downloadStoreCsv(path, fallbackFilename, loadingMessage, completeMessage) {
-    clearTimeout(storeOrderLoadTimer);
-    clearTimeout(storeOrderRenderTimer);
     downloadAdminCsv({
       path: path,
-      params: orderFilters(0),
+      params: orderFilters(),
       status: $('#admin-store-orders-status'),
       fallbackFilename: fallbackFilename,
       loadingMessage: loadingMessage,
@@ -4727,24 +4732,10 @@
         event.preventDefault();
         loadStoreOrders({ force: true });
       });
-      filters.addEventListener('change', function(event) {
-        var name = event.target && event.target.name;
-        if (name === 'q') {
-          scheduleStoreOrderRender();
-          return;
-        }
-        scheduleStoreOrderLoad();
-      });
-      filters.addEventListener('input', function(event) {
-        var name = event.target && event.target.name;
-        if (name === 'q') {
-          scheduleStoreOrderRender();
-          return;
-        }
-        scheduleStoreOrderLoad();
-      });
+      filters.addEventListener('change', scheduleStoreOrderLoad);
+      filters.addEventListener('input', scheduleStoreOrderLoad);
       var queryInput = $('#admin-store-order-query');
-      if (queryInput) queryInput.addEventListener('search', scheduleStoreOrderRender);
+      if (queryInput) queryInput.addEventListener('search', scheduleStoreOrderLoad);
     }
     var exportButton = $('#admin-store-orders-export');
     if (exportButton) exportButton.addEventListener('click', downloadStoreOrdersCsv);
@@ -4769,6 +4760,14 @@
     }
     var root = $('#admin-store-orders-results');
     if (root) {
+      root.before(tableRows.createHeader(document, {
+        key: 'orders', value: adminDashboardState.orderRows,
+        rowsLabel: localizedAdminText('tableRows'), allLabel: localizedAdminText('tableRowsAll'),
+        onChange: function(size) {
+          writeAdminDashboardState({ orderRows: size });
+          loadStoreOrders();
+        }
+      }));
       root.addEventListener('click', function(event) {
         var button = event.target.closest('button[data-order-token]');
         if (!button) return;
