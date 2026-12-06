@@ -5,6 +5,7 @@ Store accessibility coverage focuses on public product browsing, cart/checkout c
 ## Current Coverage
 
 - Admin async status updates are written as live regions with `role="status"` or `role="alert"`.
+- The Audit log aligns its filters at wide widths and displays each event as labeled fields on narrow screens. Browser tests exercise widths from 320 to 1920 pixels in English and Spanish and check row selection and filtered CSV export.
 - Store Orders rows have mobile/tablet card layouts plus a bounded desktop RSVP response/action column covered by E2E overflow and button-containment assertions.
 - Order Success, product controls, localized public/product routes, admin product editing, download creation, long-content fixtures, and compact tablet tabs are covered by automated checks.
 - Configured RSVP checkout uses labeled controls, question fieldsets and legends, required-state messaging, focusable validation targets, and Contact-before-RSVP reading order. Zero-total checkout removes both tip and payment-method controls from the accessibility tree, while paid checkout retains the mounted payment surface.

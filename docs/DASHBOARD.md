@@ -442,7 +442,7 @@ Use **Refresh complimentary licenses** to open the list. Its header shows the nu
 
 ### Shared block editor ownership
 
-The dashboard uses Platform Admin Shell 0.15.0's `block-editor-browser` composer
+The dashboard uses the pinned Platform Admin Shell’s `block-editor-browser` composer
 for the block model, toolbar, ordering, type changes, alignment, slash insertion
 and event routing. The pinned module and classic script share one implementation.
 The dashboard retains its field/media controls, URL and clipboard policy, data

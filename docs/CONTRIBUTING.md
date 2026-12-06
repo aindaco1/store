@@ -107,10 +107,13 @@ Use short, descriptive branches:
 
 ## Local Cleanup
 
-After validation, remove only branches whose pull requests are merged and whose
-tips are ancestors of `origin/main`. Check every worktree first and preserve
-branches with unique commits or active work. Delete the corresponding remote
-branch only after confirming its current tip is the reviewed merged commit.
+Before deleting a merged task branch, fetch the latest refs and check
+`git worktree list` for active work. For a regular merge, verify the tip is an
+ancestor of `origin/main`. For a squash merge, verify the PR’s recorded head
+matches the branch tip, its merge commit is in `origin/main`, and
+`git diff --quiet <pr-head> <merge-commit>` succeeds. Use the merge commit
+for this comparison even if later changes have landed on main. Recheck the
+remote tip before deletion so any work pushed after the merge is preserved.
 
 When the local servers and tests have stopped, move obsolete ignored output to
 a dated folder in the system Trash so cleanup remains recoverable:

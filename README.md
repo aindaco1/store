@@ -4,9 +4,11 @@ Store is Dust Wave's open-source, static-first commerce layer for products, tick
 
 ## Current State
 
-Current release: `v1.3.13`. See the [changelog](CHANGELOG.md) for changes and [release evidence](docs/release-evidence/) for verification and rollback records.
+Current release: `v1.4.0`. See the [changelog](CHANGELOG.md) for changes and [release evidence](docs/release-evidence/) for verification and rollback records.
 
 Jekyll renders the storefront from repository-backed products. The Worker owns canonical pricing, inventory reservations, payments, orders, fulfillment, email, and private administration. Store uses pinned shared Platform and Jekyll Template components while retaining its own catalog, configuration, provider policy, deployment, and rollback authority.
+
+Operators can review lifetime product sales in daily reports, compare order revenue by campaign channel, and set independent row limits on frequently used dashboard tables. Software licensing is available in an isolated test environment. See the [dashboard guide](docs/DASHBOARD.md), [product report details](docs/EMAIL.md#daily-product-reports), and [licensing pilot](docs/SOFTWARE_LICENSING.md).
 
 - Storefront: [shop.dustwave.xyz](https://shop.dustwave.xyz).
 - Checkout API: [checkout.dustwave.xyz](https://checkout.dustwave.xyz).

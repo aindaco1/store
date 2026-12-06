@@ -409,6 +409,12 @@ Use [MERGE_SMOKE_CHECKLIST.md](MERGE_SMOKE_CHECKLIST.md) as the release checklis
 
 ## Production Preflight
 
+The launch-readiness check also reads the ignored `_config.local.yml`. In a
+fresh release checkout, set `url` and `platform.site_url` to
+`http://127.0.0.1:4002` and `platform.worker_url` to
+`http://127.0.0.1:8989` for the default HTTP test stack. Run this preflight
+in a separate checkout if your working copy uses the local HTTPS preview.
+
 Before deploys that affect checkout, fulfillment, admin publishing, product inventory, or production settings, run from the repository root:
 
 ```bash
