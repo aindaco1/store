@@ -2123,6 +2123,165 @@ async function selectAdminSection(page: any, name: string) {
 }
 
 test.describe('Admin Dashboard', () => {
+  for (const lang of ['en', 'es']) {
+    test(`uses independent row headers for coupons, downloads, products, and reminder outcomes in ${lang}`, async ({ page }) => {
+      await routeAdminWorker(page);
+      const coupons = storeCouponsPayload();
+      coupons.coupons = Array.from({ length: 115 }, (_, i) => ({ ...coupons.coupons[0], code: 'CODE' + i }));
+      const files = coupons.coupons.map(({ code }) => ({ fileKey: code, filename: code + '.pdf' }));
+      const products = coupons.coupons.map(({ code }) => ({ key: code, quantity: 1, revenueCents: 100 }));
+      await page.route(WORKER_BASE + '/admin/store/coupons', route => route.fulfill({ headers: JSON_HEADERS, json: coupons }));
+      await page.route(WORKER_BASE + '/admin/store/downloads', route => route.fulfill({ headers: JSON_HEADERS, json: { files } }));
+      await page.route(WORKER_BASE + '/admin/store/analytics', route => route.fulfill({
+        headers: JSON_HEADERS, json: { ...storeAnalyticsPayload(), breakdowns: { products } }
+      }));
+      await page.route(WORKER_BASE + '/admin/store/marketing/abandoned-checkout/health', route => route.fulfill({
+        headers: JSON_HEADERS, json: { totals: {}, recentOutcomes: products.slice(0, 20).map(() => ({ type: 'sent' })) }
+      }));
+      const start = (lang === 'es' ? '/es' : '') + '/admin/?admin_login=table-sizes';
+      await gotoDomReady(page, start);
+      const count = (key: string) => page.locator(`[data-table-count="${key}"]`);
+      const control = (key: string, value: string) => page.locator(`[data-table-rows="${key}"]`).getByRole('button', { name: value, exact: true });
+      const all = lang === 'es' ? 'Todas' : 'All';
+      const open = (tab: string) => page.locator(`[data-admin-tab="store-${tab}"]`).click();
+      await open('coupons');
+      await expect(count('coupons')).toHaveText(lang === 'es' ? '1–25 de 115 cupones' : '1–25 of 115 coupons');
+      await control('coupons', '50').click();
+      await page.locator('[data-store-coupon-edit="CODE49"]').click();
+      const description = page.locator('[data-store-coupon-field="description"]');
+      await description.fill('Keep this draft');
+      await control('coupons', '25').click();
+      await expect(description).toHaveValue('Keep this draft');
+      await expect(page.locator('[data-store-coupon-edit]')).toHaveCount(25);
+      await control('coupons', '50').click();
+      await expect(description).toHaveValue('Keep this draft');
+      await open('downloads');
+      await expect(count('downloads')).toHaveText(lang === 'es' ? '1–25 de 115 archivos' : '1–25 of 115 files');
+      const upload = page.locator('[data-store-download-create] input[type="file"]');
+      await upload.setInputFiles({ name: 'draft.pdf', mimeType: 'application/pdf', buffer: Buffer.from('fixture') });
+      await control('downloads', '100').click();
+      await expect(page.locator('.admin-store-downloads__table tbody tr')).toHaveCount(100);
+      expect(await upload.evaluate((input: HTMLInputElement) => input.files?.[0].name)).toBe('draft.pdf');
+      await open('analytics');
+      await expect(count('topProducts')).toContainText(lang === 'es' ? '115 productos' : '115 products');
+      await expect(page.locator('.admin-store-analytics__table tbody tr')).toHaveCount(25);
+      const [csv] = await Promise.all([page.waitForEvent('download'), page.locator('[data-store-analytics-export]').click()]);
+      expect(fs.readFileSync((await csv.path())!, 'utf8').trimEnd().split('\n')).toHaveLength(116);
+      await control('topProducts', all).click();
+      await expect(page.locator('.admin-store-analytics__table tbody tr')).toHaveCount(115);
+      await open('marketing');
+      await expect(count('reminderOutcomes')).toHaveText(lang === 'es' ? '20 resultados' : '20 outcomes');
+      await control('reminderOutcomes', all).click();
+      await expect(page.locator('.admin-store-marketing__outcomes-table tbody tr')).toHaveCount(20);
+      await page.setViewportSize({ width: 390, height: 844 });
+      await control('reminderOutcomes', all).scrollIntoViewIfNeeded();
+      await expect(control('reminderOutcomes', all)).toBeInViewport();
+      await expectNoHorizontalOverflow(page);
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await gotoDomReady(page, start);
+      await expect(control('reminderOutcomes', all)).toHaveAttribute('aria-pressed', 'true');
+      await open('coupons');
+      await expect(control('coupons', '50')).toHaveAttribute('aria-pressed', 'true');
+      await open('downloads');
+      await expect(control('downloads', '100')).toHaveAttribute('aria-pressed', 'true');
+    });
+  }
+
+  for (const lang of ['en', 'es']) {
+    test(`lays out audit filters, columns, and shared row controls in ${lang}`, async ({ page }, testInfo) => {
+      const calls = await routeAdminWorker(page);
+      const events = Array.from({ length: 270 }, (_, index) => index % 2 === 0 ? {
+        createdAt: '2026-12-05T23:38:00Z', action: 'workers_cache:purge', adminEmail: 'deploy@github-actions'
+      } : {
+        createdAt: '2026-12-04T20:31:00Z', action: 'store_product:update',
+        adminEmail: 'store-operations@example.com',
+        productId: index === 1 ? 'fronteras-poster' : 'products/' + 'lengthy-file-identifier-'.repeat(5),
+        changedFields: ['fulfillment_type', 'shipping_preset']
+      });
+      await page.route(`${WORKER_BASE}/admin/audit?**`, route => {
+        const params = new URL(route.request().url()).searchParams;
+        const matches = events.filter(row => row.action.includes(params.get('action') || ''));
+        const limit = params.get('limit');
+        return route.fulfill({ headers: JSON_HEADERS, json: {
+          rows: matches.slice(0, limit === 'all' ? matches.length : Number(limit)),
+          page: { matched: matches.length }
+        } });
+      });
+      await page.setViewportSize({ width: 1440, height: 940 });
+      await gotoDomReady(page, (lang === 'es' ? '/es' : '') + '/admin/?admin_login=audit-layout');
+      await selectSettingsSection(page, lang === 'es' ? 'Registro de auditoría' : 'Audit log');
+      const audit = page.locator('[data-admin-audit-review]');
+      const control = audit.getByRole('group', { name: lang === 'es' ? 'Filas' : 'Rows' });
+      const count = audit.locator('[data-table-count="audit"]');
+      const rows = audit.locator('tbody tr');
+      await expect(count).toContainText(lang === 'es' ? '1–25 de 270 eventos' : '1–25 of 270 matching events');
+      await expect(rows).toHaveCount(25);
+      for (const width of [1920, 1440, 1024, 768, 390, 320]) {
+        await page.setViewportSize({ width, height: 940 });
+        await waitForStableRendering(page);
+        const layout = await audit.evaluate(element => {
+          const inputs = Array.from(element.querySelectorAll('input'), field => field.getBoundingClientRect());
+          const buttons = Array.from(element.querySelectorAll('form button'), button => button.getBoundingClientRect());
+          const table = element.querySelector('table')!;
+          const row = table.tBodies[0].rows[0];
+          return {
+            inputs: inputs.map(({ x, y, width, height }) => ({ x, y, width, height })),
+            actionsApart: buttons[1].top >= buttons[0].bottom + 6 || buttons[1].left >= buttons[0].right + 6,
+            rowDisplay: getComputedStyle(row).display,
+            timeWidth: row.cells[0].offsetWidth,
+            rowHeight: row.offsetHeight,
+            label: getComputedStyle(row.cells[0], '::before').content,
+            overflow: element.scrollWidth - element.clientWidth
+          };
+        });
+        expect(layout.overflow, `panel overflow at ${width}`).toBeLessThanOrEqual(1);
+        expect(layout.actionsApart).toBe(true);
+        expect(layout.inputs.every(input => Math.abs(input.width - layout.inputs[0].width) <= 1 &&
+          Math.abs(input.height - layout.inputs[0].height) <= 1)).toBe(true);
+        if (width >= 1440) {
+          expect(layout.inputs.every(input => Math.abs(input.y - layout.inputs[0].y) <= 1), JSON.stringify(layout.inputs)).toBe(true);
+          expect(layout.rowDisplay).toBe('table-row');
+          expect(layout.timeWidth).toBeGreaterThan(110);
+          expect(layout.rowHeight).toBeLessThan(70);
+        }
+        if (width <= 390) {
+          expect(layout.rowDisplay).toBe('grid');
+          expect(layout.label).toContain(lang === 'es' ? 'Hora' : 'Time');
+          expect(layout.inputs[1].y).toBeGreaterThan(layout.inputs[0].y);
+        }
+        if (lang === 'en' && [1440, 390].includes(width)) {
+          await audit.locator('form').evaluate(form => form.scrollIntoView({ block: 'start' }));
+          const panel = (await audit.boundingBox())!;
+          const lastRow = (await rows.nth(1).boundingBox())!;
+          const preview = testInfo.outputPath('audit-' + width + '.png');
+          await page.screenshot({ path: preview, animations: 'disabled', clip: { ...panel, height: lastRow.y + lastRow.height - panel.y } });
+          await testInfo.attach('audit-' + width, { path: preview, contentType: 'image/png' });
+        }
+      }
+      for (const [label, total] of [['50', 50], ['100', 100], [lang === 'es' ? 'Todas' : 'All', 270]] as const) {
+        const button = control.getByRole('button', { name: label, exact: true });
+        await button.click();
+        await expect(button).toHaveAttribute('aria-pressed', 'true');
+        await expect(rows).toHaveCount(total);
+      }
+      await audit.locator('[name="action"]').fill('workers_cache');
+      await audit.locator('[type="submit"]').click();
+      await expect(rows).toHaveCount(135);
+      await control.getByRole('button', { name: '25' }).click();
+      await expect(rows).toHaveCount(25);
+      await audit.getByRole('button', { name: lang === 'es' ? 'Exportar CSV filtrado' : 'Export filtered CSV' }).click();
+      await expect.poll(() => calls.auditCsv.at(-1)).toEqual({ action: 'workers_cache' });
+      await audit.locator('[name="action"]').fill('unknown');
+      await audit.locator('[type="submit"]').click();
+      await expect(rows).toHaveCount(0);
+      await expect(count).toContainText(lang === 'es' ? '0 eventos' : '0 matching events');
+      await control.getByRole('button', { name: '50' }).click();
+      await gotoDomReady(page, (lang === 'es' ? '/es' : '') + '/admin/?admin_login=audit-reload');
+      await expect(control.getByRole('button', { name: '50' })).toHaveAttribute('aria-pressed', 'true');
+      await expect(rows).toHaveCount(50);
+    });
+  }
+
   for (const { width, lang = 'en', textScale = 100 } of [
     { width: 1440 }, { width: 1280 }, { width: 1024 }, { width: 768 },
     { width: 390 }, { width: 320 }, { width: 1280, lang: 'es' }, { width: 1280, textScale: 200 }
@@ -4410,7 +4569,7 @@ test.describe('Admin Dashboard', () => {
 
     await selectSettingsSection(page, 'Registro de auditoría');
     await expect.poll(() => calls.auditSearch.length).toBe(1);
-    await expect(page.locator('[data-admin-audit-results]')).toContainText('1 eventos coincidentes.');
+    await expect(page.locator('[data-table-count="audit"]')).toHaveText('1 evento coincidente. Se excluyen las cargas sensibles de los eventos.');
     await expect(page.getByRole('button', { name: 'Aplicar filtros' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Exportar CSV filtrado' })).toBeVisible();
 

@@ -211,11 +211,16 @@
 
   function normalizedAdminDashboardState(value) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
-    return {
+    var state = {
       tab: sanitizedAdminStateValue(value.tab),
       orderRows: sanitizedAdminStateValue(value.orderRows),
+      auditRows: sanitizedAdminStateValue(value.auditRows),
       settingsSection: normalizedSettingsSectionIndex(value.settingsSection)
     };
+    ['couponsRows', 'downloadsRows', 'licensesRows', 'topProductsRows', 'reminderOutcomesRows'].forEach(function(key) {
+      if (value[key]) state[key] = tableRows.normalizeSize(value[key]);
+    });
+    return state;
   }
 
   function readAdminDashboardState() {
@@ -238,6 +243,49 @@
 
   function normalizeBase(value) {
     return String(value || '').replace(/\/+$/, '');
+  }
+
+  function createAdminTableHeader(key, onChange) {
+    var preference = key + 'Rows';
+    var size = tableRows.normalizeSize(adminDashboardState[preference]);
+    var element = tableRows.createHeader(document, {
+      key: key, value: size, rowsLabel: localizedAdminText('tableRows'), allLabel: localizedAdminText('tableRowsAll'),
+      onChange: function(next) {
+        size = next;
+        writeAdminDashboardState({ [preference]: next });
+        onChange();
+      }
+    });
+    var count = element.querySelector('[data-table-count]');
+    return {
+      element: element,
+      get size() { return size; },
+      update: function(shown, total) {
+        tableRows.updateCount(count, {
+          shown: shown, total: total ?? shown,
+          formatTotal: function(value) {
+            var labels = config.i18n.messages.admin.tableCounts[key];
+            var label = interpolateAdminText(value === 1 ? labels.one : labels.many, { count: formatNumber(value) });
+            return total == null ? localizedAdminText('tableCountShown', { total: label }) : label;
+          },
+          formatRange: function(visible, label) {
+            return localizedAdminText('tableVisibleRange', { shown: formatNumber(visible), total: label });
+          }
+        });
+      }
+    };
+  }
+
+  function mountLocalTableRows(parent, key, records, render) {
+    var header = createAdminTableHeader(key, resize);
+    parent.appendChild(header.element);
+    resize();
+
+    function resize() {
+      var visible = header.size === 'all' ? records : records.slice(0, Number(header.size));
+      render(visible);
+      header.update(visible.length, records.length);
+    }
   }
 
   function apiUrl(path, params) {
@@ -1162,7 +1210,7 @@
     configureTabsForRole(currentUser);
     var management = $('#admin-software-management');
     if (management) import('/assets/js/software-management.js' + (script ? new URL(script.src).search : '')).then(function(module) {
-      return module.mountAdmin(management, { request: requestJson, createHelp: createHelp, createHeadingWithHelp: createHeadingWithHelp });
+      return module.mountAdmin(management, { request: requestJson, createHelp: createHelp, createHeadingWithHelp: createHeadingWithHelp, createTableHeader: createAdminTableHeader });
     }).catch(function() { management.hidden = true; });
   }
 
@@ -2779,7 +2827,11 @@
     if (!window.StoreAdminSettingsReview || !window.StoreAdminSettingsReview.create) return null;
     adminSettingsReviewApi = window.StoreAdminSettingsReview.create({
       createElement: createElement,
+      createLabeledTableCell: createLabeledTableCell,
       downloadAdminCsv: downloadAdminCsv,
+      getAuditRows: function() { return tableRows.normalizeSize(adminDashboardState.auditRows); },
+      setAuditRows: function(size) { writeAdminDashboardState({ auditRows: size }); },
+      tableRows: tableRows,
       formatDate: formatDate,
       formatError: formatError,
       requestJson: requestJson,
@@ -3250,6 +3302,7 @@
     var exportButton = createElement('button', 'btn btn--secondary', 'Export CSV');
     exportButton.type = 'button';
     exportButton.dataset.storeAnalyticsExport = 'products';
+    exportButton.addEventListener('click', function() { exportStoreAnalyticsProducts(source); });
     header.appendChild(exportButton);
     section.appendChild(header);
 
@@ -3263,20 +3316,23 @@
     thead.appendChild(headerRow);
     table.appendChild(thead);
     var tbody = document.createElement('tbody');
-    source.slice(0, 12).forEach(function(row) {
-      var tr = document.createElement('tr');
-      tr.appendChild(createElement('td', '', row.key || 'Unknown product'));
-      tr.appendChild(createElement('td', '', formatNumber(row.quantity || 0)));
-      tr.appendChild(createElement('td', '', moneyFromCents(row.revenueCents || 0)));
-      tbody.appendChild(tr);
+    mountLocalTableRows(section, 'topProducts', source, function(visible) {
+      tbody.replaceChildren();
+      visible.forEach(function(row) {
+        var tr = document.createElement('tr');
+        storeAnalyticsProductCells(row).forEach(function(value) {
+          tr.appendChild(createElement('td', '', value));
+        });
+        tbody.appendChild(tr);
+      });
+      if (!visible.length) {
+        var emptyRow = document.createElement('tr');
+        var empty = createElement('td', '', 'No product analytics yet.');
+        empty.colSpan = 3;
+        emptyRow.appendChild(empty);
+        tbody.appendChild(emptyRow);
+      }
     });
-    if (!source.length) {
-      var emptyRow = document.createElement('tr');
-      var empty = createElement('td', '', 'No product analytics yet.');
-      empty.colSpan = 3;
-      emptyRow.appendChild(empty);
-      tbody.appendChild(emptyRow);
-    }
     table.appendChild(tbody);
     wrap.appendChild(table);
     section.appendChild(wrap);
@@ -3786,14 +3842,10 @@
   }
 
   function renderStoreAbandonedOutcomes(container, outcomes) {
-    var rows = Array.isArray(outcomes) ? outcomes.slice(0, 8) : [];
+    var rows = Array.isArray(outcomes) ? outcomes : [];
     container.appendChild(createHeadingWithHelp('h3', 'admin-card-heading admin-store-marketing__outcomes-title', 'Recent reminder outcomes', {
       path: 'store-marketing-reminder-outcomes'
     }));
-    if (!rows.length) {
-      container.appendChild(createElement('p', 'admin-app__muted', 'No checkout reminder activity yet.'));
-      return;
-    }
     var wrap = createElement('div', 'admin-store-marketing__outcomes-table-wrap');
     var table = createElement('table', 'admin-store-marketing__outcomes-table');
     var thead = document.createElement('thead');
@@ -3806,30 +3858,37 @@
     var status = createElement('p', 'admin-dashboard__status admin-store-marketing__outcomes-status');
     status.setAttribute('role', 'status');
     status.setAttribute('aria-live', 'polite');
-    rows.forEach(function(row) {
-      var tr = document.createElement('tr');
-      tr.appendChild(createElement('td', '', String(row.email || '').trim() || (row.type === 'suppressed' ? 'Email hidden' : storeAbandonedOutcomeLabel(row.type))));
-      tr.appendChild(createElement('td', '', storeAbandonedOutcomeLabel(row.reason)));
-      tr.appendChild(createElement('td', '', [
-        row.itemCount ? formatNumber(row.itemCount) + ' item' + (Number(row.itemCount) === 1 ? '' : 's') : '',
-        row.totalCents ? moneyFromCents(row.totalCents) : ''
-      ].filter(Boolean).join(' / ')));
-      tr.appendChild(createElement('td', '', row.at ? formatDate(row.at) : ''));
-      var actionsCell = document.createElement('td');
-      if (row.type === 'suppressed') {
-        var clear = createElement('button', 'btn btn--secondary btn--small', 'Clear');
-        clear.type = 'button';
-        clear.disabled = !canClearStoreAbandonedOutcome(row);
-        clear.addEventListener('click', function() {
-          mutateStoreAbandonedSuppression(String(row.email || ''), false, status, null, {
-            emailHash: String(row.emailHash || '').trim()
+    mountLocalTableRows(container, 'reminderOutcomes', rows, function(visible) {
+      tbody.replaceChildren();
+      visible.forEach(function(row) {
+        var tr = document.createElement('tr');
+        tr.appendChild(createElement('td', '', String(row.email || '').trim() || (row.type === 'suppressed' ? 'Email hidden' : storeAbandonedOutcomeLabel(row.type))));
+        tr.appendChild(createElement('td', '', storeAbandonedOutcomeLabel(row.reason)));
+        tr.appendChild(createElement('td', '', [
+          row.itemCount ? formatNumber(row.itemCount) + ' item' + (Number(row.itemCount) === 1 ? '' : 's') : '',
+          row.totalCents ? moneyFromCents(row.totalCents) : ''
+        ].filter(Boolean).join(' / ')));
+        tr.appendChild(createElement('td', '', row.at ? formatDate(row.at) : ''));
+        var actionsCell = document.createElement('td');
+        if (row.type === 'suppressed') {
+          var clear = createElement('button', 'btn btn--secondary btn--small', 'Clear');
+          clear.type = 'button';
+          clear.disabled = !canClearStoreAbandonedOutcome(row);
+          clear.addEventListener('click', function() {
+            mutateStoreAbandonedSuppression(String(row.email || ''), false, status, null, {
+              emailHash: String(row.emailHash || '').trim()
+            });
           });
-        });
-        actionsCell.appendChild(clear);
-      }
-      tr.appendChild(actionsCell);
-      tbody.appendChild(tr);
+          actionsCell.appendChild(clear);
+        }
+        tr.appendChild(actionsCell);
+        tbody.appendChild(tr);
+      });
     });
+    if (!rows.length) {
+      container.appendChild(createElement('p', 'admin-app__muted', 'No checkout reminder activity yet.'));
+      return;
+    }
     table.appendChild(thead);
     table.appendChild(tbody);
     wrap.appendChild(table);
@@ -4012,23 +4071,28 @@
         if (event.target && event.target.name === 'product') loadStoreAnalytics();
       });
     }
-    root.addEventListener('click', function(event) {
-      var button = event.target.closest('[data-store-analytics-export]');
-      if (!button) return;
-      var rows = $all('.admin-store-analytics__table tbody tr', root).map(function(row) {
-        return $all('td', row).map(function(cell) { return '"' + String(cell.textContent || '').replace(/"/g, '""') + '"'; }).join(',');
-      });
-      var csv = ['"Product","Quantity","Revenue"'].concat(rows).join('\n') + '\n';
-      var url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-      var link = document.createElement('a');
-      link.href = url;
-      link.download = 'store-product-analytics.csv';
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
-      setStatus($('#admin-store-analytics-status'), 'Analytics CSV download started.');
+  }
+
+  function storeAnalyticsProductCells(row) {
+    return [row.key || 'Unknown product', formatNumber(row.quantity || 0), moneyFromCents(row.revenueCents || 0)];
+  }
+
+  function exportStoreAnalyticsProducts(products) {
+    var rows = products.map(function(row) {
+      return storeAnalyticsProductCells(row).map(function(value) {
+        return '"' + String(value).replace(/"/g, '""') + '"';
+      }).join(',');
     });
+    var csv = ['"Product","Quantity","Revenue"'].concat(rows).join('\n') + '\n';
+    var url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = 'store-product-analytics.csv';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+    setStatus($('#admin-store-analytics-status'), 'Analytics CSV download started.');
   }
 
   function setupStoreMarketingEvents() {
@@ -9779,49 +9843,46 @@
     var tbody = document.createElement('tbody');
     var columnCount = header.children.length;
 
-    if (editingStoreCouponCode === '__new_coupon__') {
-      var createRow = document.createElement('tr');
-      createRow.className = 'admin-store-coupons__editor-row';
-      var createCell = document.createElement('td');
-      createCell.colSpan = columnCount;
-      createCell.appendChild(renderStoreCouponEditor(createStoreCouponDraft()));
-      createRow.appendChild(createCell);
-      tbody.appendChild(createRow);
+    var editingCoupon = editingStoreCouponCode === '__new_coupon__' ? createStoreCouponDraft()
+      : currentStoreCoupons.find(function(coupon) { return coupon.code === editingStoreCouponCode; });
+    var editorRow;
+    if (editingCoupon) {
+      editorRow = createElement('tr', 'admin-store-coupons__editor-row');
+      var editorCell = document.createElement('td');
+      editorCell.colSpan = columnCount;
+      editorCell.appendChild(renderStoreCouponEditor(editingCoupon));
+      editorRow.appendChild(editorCell);
     }
 
-    currentStoreCoupons.forEach(function(coupon) {
-      var tr = document.createElement('tr');
-      tr.appendChild(createLabeledTableCell('Code', coupon.code || ''));
-      tr.appendChild(createLabeledTableCell('Description', coupon.description || ''));
-      tr.appendChild(createLabeledTableCell('Discount', formatStoreCouponDiscount(coupon)));
-      var scope = createElement('div', 'admin-store-coupons__scope', formatStoreCouponScope(coupon));
-      if (coupon.appliesTo === 'products' && Array.isArray(coupon.productIds) && coupon.productIds.length) {
-        scope.appendChild(createElement('small', '', coupon.productIds.map(storeCouponProductLabel).join(', ')));
-      }
-      tr.appendChild(createLabeledTableCell('Applies to', scope));
-      tr.appendChild(createLabeledTableCell('Status', coupon.status || 'draft'));
-      tr.appendChild(createLabeledTableCell('Actions', renderStoreCouponActions(coupon), 'admin-store-coupons__actions-cell'));
-      tbody.appendChild(tr);
+    mountLocalTableRows(root, 'coupons', currentStoreCoupons, function(visible) {
+      tbody.replaceChildren();
+      if (editorRow) tbody.appendChild(editorRow);
+      visible.forEach(function(coupon) {
+        var tr = document.createElement('tr');
+        tr.appendChild(createLabeledTableCell('Code', coupon.code || ''));
+        tr.appendChild(createLabeledTableCell('Description', coupon.description || ''));
+        tr.appendChild(createLabeledTableCell('Discount', formatStoreCouponDiscount(coupon)));
+        var scope = createElement('div', 'admin-store-coupons__scope', formatStoreCouponScope(coupon));
+        if (coupon.appliesTo === 'products' && Array.isArray(coupon.productIds) && coupon.productIds.length) {
+          scope.appendChild(createElement('small', '', coupon.productIds.map(storeCouponProductLabel).join(', ')));
+        }
+        tr.appendChild(createLabeledTableCell('Applies to', scope));
+        tr.appendChild(createLabeledTableCell('Status', coupon.status || 'draft'));
+        tr.appendChild(createLabeledTableCell('Actions', renderStoreCouponActions(coupon), 'admin-store-coupons__actions-cell'));
+        tbody.appendChild(tr);
 
-      if (editingStoreCouponCode === coupon.code) {
-        var editorRow = document.createElement('tr');
-        editorRow.className = 'admin-store-coupons__editor-row';
-        var editorCell = document.createElement('td');
-        editorCell.colSpan = columnCount;
-        editorCell.appendChild(renderStoreCouponEditor(coupon));
-        editorRow.appendChild(editorCell);
-        tbody.appendChild(editorRow);
+        if (coupon === editingCoupon) tbody.appendChild(editorRow);
+      });
+
+      if (!currentStoreCoupons.length && editingStoreCouponCode !== '__new_coupon__') {
+        var emptyRow = document.createElement('tr');
+        var emptyCell = document.createElement('td');
+        emptyCell.colSpan = columnCount;
+        emptyCell.appendChild(createElement('p', 'admin-app__muted', 'No coupons yet.'));
+        emptyRow.appendChild(emptyCell);
+        tbody.appendChild(emptyRow);
       }
     });
-
-    if (!currentStoreCoupons.length && editingStoreCouponCode !== '__new_coupon__') {
-      var emptyRow = document.createElement('tr');
-      var emptyCell = document.createElement('td');
-      emptyCell.colSpan = columnCount;
-      emptyCell.appendChild(createElement('p', 'admin-app__muted', 'No coupons yet.'));
-      emptyRow.appendChild(emptyCell);
-      tbody.appendChild(emptyRow);
-    }
 
     table.appendChild(tbody);
     root.appendChild(table);
@@ -10041,10 +10102,6 @@
     var files = Array.isArray(data.files) ? data.files : [];
     currentStoreDownloadFiles = files.length ? files : currentStoreDownloadFiles;
     root.appendChild(createStoreDownloadCreateForm());
-    if (!files.length) {
-      root.appendChild(createElement('p', 'admin-app__muted', 'No Store downloads are configured.'));
-      return;
-    }
     var table = createElement('table', 'admin-store-downloads__table');
     var thead = document.createElement('thead');
     var header = document.createElement('tr');
@@ -10055,25 +10112,32 @@
     thead.appendChild(header);
     table.appendChild(thead);
     var tbody = document.createElement('tbody');
-    files.forEach(function(row) {
-      var tr = document.createElement('tr');
-      var input = document.createElement('input');
-      input.type = 'file';
-      input.dataset.storeDownloadUpload = 'true';
-      input.dataset.productId = row.productId || '';
-      input.dataset.variantId = row.variantId || '';
-      input.dataset.fileKey = row.fileKey || '';
-      input.setAttribute('aria-label', 'Replacement file for ' + (row.filename || row.fileKey || 'download file'));
-      var attachedTo = Array.isArray(row.attachedTo) && row.attachedTo.length
-        ? row.attachedTo.map(function(item) { return item.label || item.productId || item.sku || ''; }).filter(Boolean).join(', ')
-        : 'Not attached';
-      tr.appendChild(createLabeledTableCell('File', row.filename || row.fileKey || '', 'admin-store-downloads__download'));
-      tr.appendChild(createLabeledTableCell('Status', row.status || (row.ready ? 'ready' : 'missing'), 'admin-store-downloads__status-cell'));
-      tr.appendChild(createLabeledTableCell('Attached to', attachedTo, 'admin-store-downloads__file'));
-      tr.appendChild(createLabeledTableCell('Uploaded', formatDate(row.uploadedAt), 'admin-store-downloads__uploaded'));
-      tr.appendChild(createLabeledTableCell('Actions', createStoreDownloadActions(row, input), 'admin-store-downloads__upload'));
-      tbody.appendChild(tr);
+    mountLocalTableRows(root, 'downloads', files, function(visible) {
+      tbody.replaceChildren();
+      visible.forEach(function(row) {
+        var tr = document.createElement('tr');
+        var input = document.createElement('input');
+        input.type = 'file';
+        input.dataset.storeDownloadUpload = 'true';
+        input.dataset.productId = row.productId || '';
+        input.dataset.variantId = row.variantId || '';
+        input.dataset.fileKey = row.fileKey || '';
+        input.setAttribute('aria-label', 'Replacement file for ' + (row.filename || row.fileKey || 'download file'));
+        var attachedTo = Array.isArray(row.attachedTo) && row.attachedTo.length
+          ? row.attachedTo.map(function(item) { return item.label || item.productId || item.sku || ''; }).filter(Boolean).join(', ')
+          : 'Not attached';
+        tr.appendChild(createLabeledTableCell('File', row.filename || row.fileKey || '', 'admin-store-downloads__download'));
+        tr.appendChild(createLabeledTableCell('Status', row.status || (row.ready ? 'ready' : 'missing'), 'admin-store-downloads__status-cell'));
+        tr.appendChild(createLabeledTableCell('Attached to', attachedTo, 'admin-store-downloads__file'));
+        tr.appendChild(createLabeledTableCell('Uploaded', formatDate(row.uploadedAt), 'admin-store-downloads__uploaded'));
+        tr.appendChild(createLabeledTableCell('Actions', createStoreDownloadActions(row, input), 'admin-store-downloads__upload'));
+        tbody.appendChild(tr);
+      });
     });
+    if (!files.length) {
+      root.appendChild(createElement('p', 'admin-app__muted', 'No Store downloads are configured.'));
+      return;
+    }
     table.appendChild(tbody);
     root.appendChild(table);
   }

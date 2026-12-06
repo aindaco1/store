@@ -154,6 +154,8 @@
     {%- if include.admin_analytics %}
     "tableRows": {{ site.data.i18n[lang].admin.tableRows | default: site.data.i18n.en.admin.tableRows | jsonify }},
     "tableRowsAll": {{ site.data.i18n[lang].admin.tableRowsAll | default: site.data.i18n.en.admin.tableRowsAll | jsonify }},
+    "tableCounts": {{ site.data.i18n[lang].admin.tableCounts | default: site.data.i18n.en.admin.tableCounts | jsonify }},
+    "tableCountShown": {{ site.data.i18n[lang].admin.tableCountShown | default: site.data.i18n.en.admin.tableCountShown | jsonify }},
     "oneOrder": {{ site.data.i18n[lang].admin.oneOrder | default: site.data.i18n.en.admin.oneOrder | jsonify }},
     "orderCount": {{ site.data.i18n[lang].admin.orderCount | default: site.data.i18n.en.admin.orderCount | jsonify }},
     "tableVisibleRange": {{ site.data.i18n[lang].admin.tableVisibleRange | default: site.data.i18n.en.admin.tableVisibleRange | jsonify }},
@@ -210,6 +212,7 @@
     "adminAuditPreparingCsv": {{ site.data.i18n[lang].admin.audit_preparing_csv | default: site.data.i18n.en.admin.audit_preparing_csv | jsonify }},
     "adminAuditCsvStarted": {{ site.data.i18n[lang].admin.audit_csv_started | default: site.data.i18n.en.admin.audit_csv_started | jsonify }},
     "adminAuditSummary": {{ site.data.i18n[lang].admin.audit_summary | default: site.data.i18n.en.admin.audit_summary | jsonify }},
+    "adminAuditSingleEvent": {{ site.data.i18n[lang].admin.audit_single_event | default: site.data.i18n.en.admin.audit_single_event | jsonify }},
     "adminAuditNone": {{ site.data.i18n[lang].admin.audit_none | default: site.data.i18n.en.admin.audit_none | jsonify }},
     "adminAuditTime": {{ site.data.i18n[lang].admin.audit_time | default: site.data.i18n.en.admin.audit_time | jsonify }},
     "adminAuditAdmin": {{ site.data.i18n[lang].admin.audit_admin | default: site.data.i18n.en.admin.audit_admin | jsonify }},

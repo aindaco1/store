@@ -21,7 +21,7 @@ Top-level tabs appear in this order:
 
 There are no standalone Add-ons, Inventory, or Health tabs. Add-on settings live in Settings -> Platform, inventory is managed in Products, and launch/usage checks live in Settings -> Store readiness and Settings -> Plan usage.
 
-The dashboard remembers the last selected top-level tab and Settings section in `localStorage` under `store-admin-dashboard-state:v1`. The stored state contains only sanitized navigation identifiers, is ignored when a tab is not visible for the authenticated role, and never overrides explicit `tab=` links such as order-notification deep links.
+The dashboard remembers the last selected top-level tab and Settings section in `localStorage` under `store-admin-dashboard-state:v1`. It restores tabs available to the signed-in role and gives explicit `tab=` links priority. It also saves a separate row preference for Coupons, Downloads, complimentary Licenses, Top products, Recent reminder outcomes, Orders, and Audit log. Each header offers 25 (default), 50, 100, or All. Counts exclude editor and empty-state rows. Downloads counts files in the current library listing.
 
 ## Authentication And Roles
 
@@ -77,7 +77,7 @@ Current Settings sections:
 - Secrets & credentials: read-only status checks for required and optional runtime secrets.
 - Runtime diagnostics: current site base, Worker base, CORS allowed origin, the uncached Workers Cache gateway state, each cached admin read policy state, sampled Worker p50/p95/p99 slow-route timing, and a super-admin Workers Cache clear action.
 - Admin sessions: active-session review/revocation plus 30-day minimized login history with parsed client labels and keyed network IDs.
-- Audit log: date/action/admin/text filters, redacted result rows, and filtered CSV export.
+- Audit log: filter redacted events by date, action, admin email, or search text. The shared table header shows 25 events by default and remembers your choice of 25, 50, 100, or All independently of Orders. All includes every match in the audit search window (up to 2,000 scanned events). The CSV uses the filter fields regardless of the selected row count.
 
 Settings media fields use upload controls and image previews rather than manual path-only editing where supported.
 
@@ -308,7 +308,7 @@ Current dashboard cards and tables cover:
 - Status/payment breakdowns
 - Referral and UTM breakdowns
 
-Analytics CSV export is generated client-side from the currently loaded table data.
+The Top products CSV includes the full ranked product breakdown for the selected filter, regardless of the displayed row count.
 
 There is no separate Settings -> Analytics section. Provider usage and runtime telemetry live under Settings -> Plan usage and Settings -> Runtime diagnostics.
 
@@ -334,7 +334,7 @@ Link builder:
 Abandoned checkout:
 
 - Reads reminder queue health.
-- Shows pending/sent/failed/suppressed state.
+- Shows pending/sent/failed/suppressed state. Recent reminder outcomes includes up to 20 retained events.
 - Allows suppressing and unsuppressing reminder emails.
 
 Marketing and reminder changes must preserve consent, suppression, clear purpose, and bounded frequency. Avoid urgency copy or engagement loops that pressure customers beyond the transactional or opted-in reason for contact.
@@ -437,6 +437,8 @@ complimentary issuance/list/recovery; paid-order reconciliation, refunds and
 renewal cancellation require super-admin access. No published paid offer or
 production enablement is implied. See [the operator guide](SOFTWARE_LICENSING.md#customer-and-operator-management-ui)
 for confirmations, refund retry identity and remaining launch acceptance.
+
+Use **Refresh complimentary licenses** to open the list. Its header shows the number loaded while more pages are available. **Load more** appends another batch, and **All** follows the remaining pages to the end.
 
 ### Shared block editor ownership
 

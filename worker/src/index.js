@@ -13341,7 +13341,7 @@ function buildAdminStoreAnalyticsPayload(ordersPayload = {}) {
     },
     breakdowns: {
       fulfillment: storeAnalyticsBreakdownRows(fulfillmentBreakdown),
-      products: storeAnalyticsBreakdownRows(productBreakdown),
+      products: storeAnalyticsBreakdownRows(productBreakdown, productBreakdown.size),
       status: storeAnalyticsBreakdownRows(statusBreakdown),
       payment: storeAnalyticsBreakdownRows(paymentBreakdown),
       referral: storeAnalyticsBreakdownRows(referralBreakdown),
@@ -14501,8 +14501,10 @@ async function handleAdminAudit(request, env) {
   }
   const url = new URL(request.url);
   const filters = adminAuditFiltersFromRequest(request);
-  const requestedLimit = Number.parseInt(String(url.searchParams.get('limit') || '100'), 10);
-  const limit = Math.max(1, Math.min(250, Number.isFinite(requestedLimit) ? requestedLimit : 100));
+  const size = url.searchParams.get('limit');
+  const requestedLimit = Number.parseInt(size, 10);
+  const limit = size === 'all' ? MAX_ADMIN_AUDIT_EXPORT_EVENTS
+    : Math.max(1, Math.min(250, Number.isFinite(requestedLimit) ? requestedLimit : 100));
   const filtered = filterAdminAuditRows(built.rows, filters);
   return privateJsonResponse({
     rows: filtered.slice(0, limit).map(publicAdminAuditRow),

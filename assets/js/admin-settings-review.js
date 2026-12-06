@@ -10,6 +10,8 @@
       var requestJson = context.requestJson;
       var setStatus = context.setStatus;
       var t = context.t;
+      var tableRows = context.tableRows;
+      var auditRequestId = 0;
 
       function interpolate(value, replacements) {
         var values = replacements || {};
@@ -23,12 +25,14 @@
         return !localized || localized === key ? interpolate(fallback, replacements) : localized;
       }
 
-      function createReviewTable(headers) {
-        var table = createElement('table', 'admin-store-readiness__table');
+      function createReviewTable(headers, className) {
+        var table = createElement('table', className || 'admin-store-readiness__table');
         var head = document.createElement('thead');
         var headRow = document.createElement('tr');
         headers.forEach(function(label) {
-          headRow.appendChild(createElement('th', '', label));
+          var column = createElement('th', '', label);
+          column.scope = 'col';
+          headRow.appendChild(column);
         });
         head.appendChild(headRow);
         table.appendChild(head);
@@ -39,10 +43,19 @@
 
       function appendCells(reviewTable, row, values) {
         values.forEach(function(value, index) {
-          var cell = createElement('td', '', value);
-          cell.dataset.label = reviewTable.headers[index] || '';
-          row.appendChild(cell);
+          row.appendChild(context.createLabeledTableCell(reviewTable.headers[index], value));
         });
+      }
+
+      function breakableAuditValue(value) {
+        var parts = value.split(/(?<=[_:@/])/);
+        if (parts.length === 1) return value;
+        var content = document.createElement('span');
+        parts.forEach(function(part, index) {
+          if (index) content.appendChild(document.createElement('wbr'));
+          content.append(part);
+        });
+        return content;
       }
 
       function sessionClientLabel(session) {
@@ -181,13 +194,13 @@
           var value = control ? String(control.value || '').trim() : '';
           if (value) params.set(name, value);
         });
-        return params.toString();
+        return params;
       }
 
       function hydrateAuditReview(root) {
         if (root.querySelector('[data-admin-audit-results]')) return;
         root.replaceChildren();
-        var form = createElement('form', 'admin-store-orders__filters');
+        var form = createElement('form', 'admin-audit-review__filters');
         [
           ['date', text('adminAuditDate', 'Date'), 'date'],
           ['action', text('adminAuditAction', 'Action'), 'search'],
@@ -210,16 +223,17 @@
         });
         var apply = createElement('button', 'btn btn--secondary', text('adminAuditApply', 'Apply filters'));
         apply.type = 'submit';
-        form.appendChild(apply);
+        var actions = createElement('div', 'admin-audit-review__actions');
+        actions.appendChild(apply);
         form.addEventListener('submit', function(event) {
           event.preventDefault();
+          root.dataset.auditFilters = auditQuery(root).toString();
           loadAuditReview(root);
         });
-        var actions = createElement('div', 'admin-store-readiness__actions');
         var exportButton = createElement('button', 'btn btn--secondary', text('adminAuditExport', 'Export filtered CSV'));
         exportButton.type = 'button';
         exportButton.addEventListener('click', function() {
-          var query = auditQuery(root);
+          var query = auditQuery(root).toString();
           downloadAdminCsv({
             path: '/admin/audit.csv' + (query ? '?' + query : ''),
             status: root.querySelector('[data-admin-audit-status]'),
@@ -229,6 +243,7 @@
           });
         });
         actions.appendChild(exportButton);
+        form.appendChild(actions);
         var status = createElement('p', 'admin-dashboard__status');
         status.dataset.adminAuditStatus = 'true';
         status.setAttribute('role', 'status');
@@ -236,8 +251,17 @@
         var results = createElement('div', 'admin-audit-review__results');
         results.dataset.adminAuditResults = 'true';
         root.appendChild(form);
-        root.appendChild(actions);
         root.appendChild(status);
+        root.appendChild(tableRows.createHeader(document, {
+          key: 'audit',
+          value: context.getAuditRows(),
+          rowsLabel: text('tableRows', 'Rows'),
+          allLabel: text('tableRowsAll', 'All'),
+          onChange: function(size) {
+            context.setAuditRows(size);
+            loadAuditReview(root);
+          }
+        }));
         root.appendChild(results);
       }
 
@@ -246,12 +270,18 @@
         if (!results) return;
         results.replaceChildren();
         var rows = Array.isArray(data && data.rows) ? data.rows : [];
-        var count = data && data.page && data.page.matched || rows.length;
-        results.appendChild(createElement('p', 'admin-app__muted', text(
-          'adminAuditSummary',
-          '%{count} matching events. Sensitive event payloads are excluded.',
-          { count: count }
-        )));
+        tableRows.updateCount(root.querySelector('[data-table-count="audit"]'), {
+          shown: rows.length,
+          total: data?.page?.matched ?? rows.length,
+          formatTotal: function(count) {
+            return count === 1
+              ? text('adminAuditSingleEvent', '1 matching event. Sensitive event payloads are excluded.')
+              : text('adminAuditSummary', '%{count} matching events. Sensitive event payloads are excluded.', { count: count });
+          },
+          formatRange: function(shown, total) {
+            return text('tableVisibleRange', '1–%{shown} of %{total}', { shown: shown, total: total });
+          }
+        });
         if (!rows.length) {
           results.appendChild(createElement('p', 'admin-app__muted', text('adminAuditNone', 'No matching audit events.')));
           return;
@@ -262,15 +292,22 @@
           text('adminAuditAdmin', 'Admin'),
           text('adminAuditTarget', 'Target'),
           text('adminAuditMutation', 'Mutation')
-        ]);
+        ], 'admin-audit-review__table');
+        var locale = document.documentElement.lang || undefined;
+        var day = new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', year: 'numeric' });
+        var time = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' });
         rows.forEach(function(event) {
           var row = document.createElement('tr');
+          var date = new Date(event.createdAt);
+          var timestamp = event.createdAt && Number.isFinite(date.getTime())
+            ? day.format(date).replace(/\s/g, '\u00a0') + ' ' + time.format(date).replace(/\s/g, '\u00a0')
+            : event.createdAt;
           appendCells(reviewTable, row, [
-            formatDate(event.createdAt),
-            event.action || text('adminValueUnknown', 'Unknown'),
-            event.adminEmail || text('adminAuditSystem', 'System'),
-            event.productId || event.orderToken || event.fileKey || event.itemId || '',
-            event.mutation || (Array.isArray(event.changedFields) ? event.changedFields.join(', ') : '')
+            timestamp,
+            breakableAuditValue(event.action || text('adminValueUnknown', 'Unknown')),
+            breakableAuditValue(event.adminEmail || text('adminAuditSystem', 'System')),
+            breakableAuditValue(event.productId || event.orderToken || event.fileKey || event.itemId || '—'),
+            breakableAuditValue(event.mutation || (Array.isArray(event.changedFields) && event.changedFields.join(', ')) || '—')
           ]);
           reviewTable.body.appendChild(row);
         });
@@ -281,12 +318,21 @@
         if (!(root instanceof HTMLElement)) return Promise.resolve();
         hydrateAuditReview(root);
         var status = root.querySelector('[data-admin-audit-status]');
+        var count = root.querySelector('[data-table-count="audit"]');
+        var requestId = ++auditRequestId;
+        tableRows.updateCount(count, { shown: null });
         setStatus(status, text('adminAuditLoading', 'Loading audit events...'));
-        var query = auditQuery(root);
-        return requestJson('/admin/audit' + (query ? '?' + query : '')).then(function(data) {
+        var query = new URLSearchParams(root.dataset.auditFilters);
+        query.set('limit', context.getAuditRows());
+        return requestJson('/admin/audit?' + query).then(function(data) {
+          if (requestId !== auditRequestId) return;
           renderAuditRows(root, data);
           setStatus(status, '');
         }).catch(function(error) {
+          if (requestId !== auditRequestId) return;
+          root.querySelector('[data-admin-audit-results]').replaceChildren();
+          count.textContent = '';
+          count.setAttribute('aria-busy', 'false');
           setStatus(status, formatError(error), true);
         });
       }

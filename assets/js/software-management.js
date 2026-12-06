@@ -179,7 +179,7 @@ async function refundRequestId(payload) {
   return hint.id;
 }
 
-export async function mountAdmin(root, { request, createHelp, createHeadingWithHelp }) {
+export async function mountAdmin(root, { request, createHelp, createHeadingWithHelp, createTableHeader }) {
   const config = await request('/admin/store/licenses/config');
   root.hidden = false; root.replaceChildren();
   node(root, 'h2', t('admin_title'), 'admin-report-heading');
@@ -277,10 +277,33 @@ export async function mountAdmin(root, { request, createHelp, createHeadingWithH
     if (!grantRequest || JSON.stringify(grantRequest.meaning) !== JSON.stringify(meaning)) grantRequest = { id: crypto.randomUUID(), meaning };
     run(async () => { const result = await api('complimentary', { id: grantRequest.id, ...meaning }); node(grantResults, 'p', t('grant_saved', { id: result.id })); await loadGrants(); });
   });
+  const header = createTableHeader('licenses', () => run(() => loadGrants('resize')));
   const grants = node(root, 'div', '', 'admin-section-stack');
-  async function loadGrants(cursor = '', append = false) {
-    const data = await api('list', { cursor }); if (!append) grants.replaceChildren();
-    for (const grant of data.grants) {
+  const moreGrants = button(root, t('more'), () => run(() => loadGrants('more')));
+  moreGrants.hidden = true;
+  let loadedGrants = [];
+  let nextGrantCursor = '';
+  async function loadGrants(mode = 'refresh') {
+    const pageSize = header.size === 'all' ? Infinity : Number(header.size);
+    const target = (mode === 'more' ? grants.childElementCount : 0) + pageSize;
+    const records = mode === 'refresh' ? [] : loadedGrants.slice();
+    const visited = new Set();
+    let cursor = mode === 'refresh' ? '' : nextGrantCursor;
+    while (cursor !== null && records.length < target) {
+      visited.add(cursor);
+      const page = await api('list', { cursor, limit: Math.min(100, target - records.length) });
+      if (!root.contains(grants)) return;
+      records.push(...page.grants);
+      cursor = page.cursor || null;
+      if (cursor && (visited.has(cursor) || !page.grants.length)) throw new Error(t('invalid_grant_page'));
+    }
+    loadedGrants = records;
+    nextGrantCursor = cursor;
+    if (!header.element.parentNode) grants.before(header.element);
+    if (mode === 'refresh') grants.replaceChildren();
+    const visible = Math.min(target, records.length);
+    while (grants.childElementCount > visible) grants.lastElementChild.remove();
+    for (const grant of records.slice(grants.childElementCount, visible)) {
       const card = node(grants, 'section', '', 'admin-section-panel'); node(card, 'h4', grant.email);
       node(card, 'p', `${grant.id} · ${coverageText(grant.policy)} · ${t(`grant_${grant.state}`)}`);
       if (grant.grantedAt) {
@@ -288,7 +311,8 @@ export async function mountAdmin(root, { request, createHelp, createHeadingWithH
         administration(card,run,(action,p={})=>api('administration',{...p,action,grantId:grant.id}),()=>loadGrants());
       }
     }
-    if (data.cursor) { const more = button(grants, t('more'), () => run(async () => { more.remove(); await loadGrants(data.cursor,true); })); }
+    moreGrants.hidden = !cursor && visible === records.length;
+    header.update(visible, cursor ? null : records.length);
   }
   button(root, t('refresh_grants'), () => run(() => loadGrants()));
 }

@@ -8,6 +8,16 @@ import {
 } from '../../worker/src/index.js';
 
 describe('Store admin analytics', () => {
+  it('retains the complete ranked product breakdown for table sizing and CSV export', () => {
+    const fulfillments = Array.from({ length: 125 }, (_, i) => ({
+      orderToken: 'settled', itemName: 'Product ' + i, quantity: 1, subtotalCents: i + 1
+    }));
+    const result = buildAdminStoreAnalyticsPayload({
+      orders: [{ orderToken: 'settled', status: 'confirmed', payment: { status: 'succeeded' } }], fulfillments
+    });
+    expect(result.breakdowns.products.map(row => row.key)).toEqual(fulfillments.map(row => row.itemName).reverse());
+  });
+
   it('groups settled order amounts by tagged campaign medium', () => {
     const order = (token: string, medium: string, cents: number, status = 'confirmed') => ({
       orderToken: token, status, totals: { totalCents: cents },
