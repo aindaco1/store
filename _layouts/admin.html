@@ -254,7 +254,7 @@
           <div id="admin-store-orders-summary" class="admin-store-orders__summary" aria-live="polite"></div>
           <div id="admin-store-orders-attendance" class="admin-store-orders__attendance" hidden></div>
           <div id="admin-store-orders-results" class="admin-store-orders__results"></div>
-          <button id="admin-store-orders-next" class="btn btn--secondary" type="button" hidden>{% include t.html key="admin.load_more" lang=current_lang %}</button>
+          <button id="admin-store-orders-next" aria-controls="admin-store-orders-results" class="btn btn--secondary" type="button" hidden>{% include t.html key="admin.load_more" lang=current_lang %}</button>
         </section>
 
         <section id="admin-panel-store-licenses" class="admin-tabs__panel" role="tabpanel" aria-labelledby="admin-tab-store-licenses" data-admin-tab-panel="store-licenses" hidden>
@@ -328,6 +328,7 @@
   <script data-dustwave-video-posters="true" data-poster-global="StoreVideoPosters" data-poster-cache-key="store_first_frame_poster" data-poster-url-base="page" data-cfasync="false" src="/shared/dust-wave-platform/packages/site-shell/src/video-first-frame-poster-browser.js?v={{ asset_version }}" defer></script>
   {% include form-control-identity-script.html asset_version=asset_version %}
   <script data-cfasync="false" src="/shared/dust-wave-platform/packages/admin-shell/src/tabs-browser.js?v={{ asset_version }}" defer></script>
+  <script data-cfasync="false" src="/shared/dust-wave-platform/packages/admin-shell/src/table-rows-browser.js?v={{ asset_version }}" defer></script>
   <script data-cfasync="false" src="/shared/dust-wave-platform/packages/admin-shell/src/dirty-controls-browser.js?v={{ asset_version }}" defer></script>
   <script data-cfasync="false" src="/shared/dust-wave-platform/packages/admin-shell/src/editor-media-browser.js?v={{ asset_version }}" defer></script>
   <script data-cfasync="false" src="/shared/dust-wave-platform/packages/admin-shell/src/block-editor-browser.js?v={{ asset_version }}" defer></script>

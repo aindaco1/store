@@ -260,6 +260,12 @@ admin:
   rsvp_move_question_down: "Move down: question %{number}"
   rsvp_remove_question_number: "Remove question %{number}"
   rsvp_remove_choice_number: "Remove choice %{number}"
+  tableRows: "Rows"
+  tableRowsAll: "All"
+  oneOrder: "1 order"
+  orderCount: "%{count} orders"
+  tableVisibleRange: "1–%{shown} of %{total}"
+  invalidOrderPage: "Unable to load the next page of orders."
   load_more: Load more
   store_products_intro: Review %{platform} catalog products, variants, prices, fulfillment, status, and inventory posture from the generated product snapshot.
   deployment_saved: Saved

@@ -260,6 +260,12 @@ admin:
   rsvp_move_question_down: "Bajar la pregunta %{number}"
   rsvp_remove_question_number: "Quitar la pregunta %{number}"
   rsvp_remove_choice_number: "Quitar la opción %{number}"
+  tableRows: "Filas"
+  tableRowsAll: "Todas"
+  oneOrder: "1 pedido"
+  orderCount: "%{count} pedidos"
+  tableVisibleRange: "1–%{shown} de %{total}"
+  invalidOrderPage: "No se pudo cargar la siguiente página de pedidos."
   load_more: Cargar más
   store_products_intro: Revisa productos, variantes, precios, cumplimiento, estado e inventario de %{platform} desde la instantánea generada.
   deployment_saved: Guardado

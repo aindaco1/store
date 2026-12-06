@@ -244,8 +244,9 @@ Orders is the fulfillment and customer support view. It reads from `/admin/store
 Current behavior:
 
 - Filter by order status, fulfillment type, canonical product, ticket check-in state, or search query. Product-scoped reads return only that product's item and fulfillment rows while retaining the canonical order identity.
-- Export fulfillment CSV.
-- Export attendee CSV for ticket/RSVP products. Both exports inherit the current product filter. Configured registrations expand to one row per named attendee with canonical party/attendee responses; legacy orders remain one row per item.
+- Orders initially shows 25 matching orders. Select 50, 100, or All to change the saved row preference. Load more appends another batch. Counts refer to orders, including when one order has several fulfillment items.
+- The fulfillment and attendee CSVs include all matching records across pages. The fulfillment CSV lists order line items.
+- Export attendee CSV for ticket/RSVP products. Configured registrations expand to one row per named attendee with canonical party/attendee responses; legacy orders remain one row per item.
 - Import historical Snipcart CSV exports into production Store order storage.
 - View order totals and fulfillment rows.
 - Mark legacy ticket/RSVP rows checked in or unchecked. Named RSVP registrations expose one independently audited check-in control per attendee, and partial check-ins roll up to the existing attendance totals.

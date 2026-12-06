@@ -152,6 +152,12 @@
   "software": {{ site.data.i18n[lang].software | default: site.data.i18n.en.software | jsonify }},
   "admin": {
     {%- if include.admin_analytics %}
+    "tableRows": {{ site.data.i18n[lang].admin.tableRows | default: site.data.i18n.en.admin.tableRows | jsonify }},
+    "tableRowsAll": {{ site.data.i18n[lang].admin.tableRowsAll | default: site.data.i18n.en.admin.tableRowsAll | jsonify }},
+    "oneOrder": {{ site.data.i18n[lang].admin.oneOrder | default: site.data.i18n.en.admin.oneOrder | jsonify }},
+    "orderCount": {{ site.data.i18n[lang].admin.orderCount | default: site.data.i18n.en.admin.orderCount | jsonify }},
+    "tableVisibleRange": {{ site.data.i18n[lang].admin.tableVisibleRange | default: site.data.i18n.en.admin.tableVisibleRange | jsonify }},
+    "invalidOrderPage": {{ site.data.i18n[lang].admin.invalidOrderPage | default: site.data.i18n.en.admin.invalidOrderPage | jsonify }},
     "campaignChannels": {{ site.data.i18n[lang].admin.campaignChannels | default: site.data.i18n.en.admin.campaignChannels | jsonify }},
     {%- endif %}
     "pricingMode": {{ site.data.i18n[lang].admin.pricingMode | default: site.data.i18n.en.admin.pricingMode | jsonify }},

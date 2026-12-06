@@ -4742,6 +4742,33 @@ textarea.admin-settings__input--readonly {
   margin-top: 2px;
 }
 
+.admin-table-header,
+.admin-table-rows {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.admin-table-header {
+  justify-content: space-between;
+  gap: 8px;
+  margin-block: 8px;
+  font-size: 0.875rem;
+
+  [aria-busy="true"] { visibility: hidden; }
+}
+
+.admin-table-rows {
+  margin-inline-start: auto;
+
+  [aria-pressed="true"] {
+    border-color: currentColor;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
 #admin-store-orders-next {
   margin-top: 12px;
 }
