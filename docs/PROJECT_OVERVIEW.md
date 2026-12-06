@@ -2,7 +2,7 @@
 
 Store is Dust Wave's static-first commerce layer for products, tickets, RSVPs, digital downloads, and services. It succeeds `aindaco1/dust-wave-shop` and replaces Snipcart with a first-party cart, Cloudflare Worker API, Stripe checkout, fulfillment, and admin workflow.
 
-Current release: `v1.3.13`. See the [changelog](../CHANGELOG.md) for release changes and [release evidence](release-evidence/) for validation and rollback records. The [roadmap](ROADMAP.md) owns the current capability inventory and future work.
+Current release: `v1.4.0`. See the [changelog](../CHANGELOG.md) for release changes and [release evidence](release-evidence/) for validation and rollback records. The [roadmap](ROADMAP.md) owns the current capability inventory and future work.
 
 ## Architecture
 
@@ -18,10 +18,12 @@ Current release: `v1.3.13`. See the [changelog](../CHANGELOG.md) for release cha
 - `GET /api/store/inventory` exposes a sanitized, briefly cached confirmed-availability projection to inventory-tracked public pages. Static counts remain the failure fallback, and reservation-aware checkout remains authoritative.
 - GitHub-backed writes publish `_config.yml`, `_products/*.md`, and product/media assets in production; local dev can use the local repo sidecar instead.
 
+The [software licensing pilot](SOFTWARE_LICENSING.md) uses the Store checkout and private order pages in test mode. Store owns billing, grant requests and email delivery. A separate licensing service owns access and activation. Production software sales are disabled.
+
 ## Shared Foundations and Ownership
 
-Store pins Dust Wave Platform `0.50.0` (Admin Shell `0.15.0`, Site Shell `0.6.1`, Tax Core `0.4.0`, Design Core `0.3.1`) at exact commit
-`fa363d72d3e5c15dbdb6f9596bb80c41ebbbda8d` and Dust Wave Jekyll Template
+Store pins Dust Wave Platform `0.67.0` (Admin Shell `0.21.0`, Site Shell `0.6.1`, Tax Core `0.4.1`, Design Core `0.3.1`) at exact commit
+`99da55e03b43c60c9d6630d485cbb91f229aed77` and Dust Wave Jekyll Template
 `v0.1.0` at exact commit `351281a5aec60fa85653a3d23391e66fb860aae6`.
 Platform supplies characterized Worker, admin, browser, design, build, release,
 shipping, tax, inventory, media, and test primitives. The Jekyll Template owns

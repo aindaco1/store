@@ -65,7 +65,7 @@ The Worker derives the shipping requirement from the validated cart:
 
 For physical carts, the Worker calculates package inputs from product quantities and shipping presets, then attempts a USPS quote when configured. If USPS is disabled, missing credentials, cooling down, rate-limited, or unavailable, the Worker falls back to the configured flat rate. Signature-required options are offered only when they can be priced and are compatible with the current shipping/free-shipping state.
 
-Free-shipping defaults suppress paid signature options.
+Free-shipping defaults suppress paid signature options. In the software billing pilot, payment preparation checks the selected delivery service again for mixed software and physical carts. If the service has disappeared, checkout refreshes the estimate and asks the shopper to review shipping before retrying.
 
 ## USPS Boundary
 
@@ -114,7 +114,7 @@ npx vitest run tests/unit/shipping.test.ts tests/unit/store-catalog.test.ts
 SITE_URL=http://127.0.0.1:4002 WORKER_URL=http://127.0.0.1:8989 ./scripts/test-worker.sh
 ```
 
-Manual production smoke:
+Manual smoke in a Stripe test environment:
 
 1. Add one physical product.
 2. Enter a U.S. ZIP/postal address in checkout.

@@ -31,6 +31,8 @@ Start with the guide for the work you are doing. The [root README](../README.md)
 | [Shipping](SHIPPING.md) | Shipping presets, USPS quotes, tax interaction, and fulfillment |
 | [Downloads](DOWNLOADS.md) | R2 files, signed access, entitlement behavior, and fallback mappings |
 | [Email](EMAIL.md) | Senders, message types, local dry runs, durable delivery, suppression, and localization |
+| [Software licensing pilot](SOFTWARE_LICENSING.md) | Test-only complimentary and paid licenses, checkout, renewals, operator actions and launch gates |
+| [Licensing server secrets](SOFTWARE_SERVER_SECRETS.md) | Key recovery, rotation and the local authenticated admin preview |
 | [Workflows](WORKFLOWS.md) | Cross-system lifecycles, storage map, publishing, deployment, scheduled operations, and rollback |
 | [Backup and restore](BACKUP_RESTORE.md) | Data inventory, snapshots, recovery, retention, rehearsal, and production restore gates |
 | [Performance](PERFORMANCE.md) | Executable budgets, caching, runtime evidence, and incident procedures |
@@ -50,11 +52,13 @@ Start with the guide for the work you are doing. The [root README](../README.md)
 ## Capabilities And Release History
 
 - [Roadmap](ROADMAP.md): current capability inventory and future work.
-- [Checkout hold implementation](CHECKOUT_HOLDS.md) — local candidate policy, payment boundaries, and recovery.
+- [Checkout hold implementation](CHECKOUT_HOLDS.md) — ticket reservation policy, payment boundaries, and recovery.
 - [Checkout UX review, September 2026](checkout-ux-review-2026-09-24.md): HoldMyTicket comparison, Store pre-payment observations, and proposed checkout/hold improvements; planning evidence, not shipped behavior.
 - [Changelog](../CHANGELOG.md): version-by-version changes.
 - [Release evidence](release-evidence/): dated validation, provider, rollout, and rollback records, including historical design QA.
 - [2026-09-09 admin access rollout](release-evidence/2026-09-09-admin-access-isolation.md): Store/Pool identity isolation, role enforcement, and removal of the redundant Store checkbox.
+
+- [Platform reuse batch 2](platform-reuse-batch2-2026-09-14.md) and [licensing gate evidence](release-evidence/2026-11-04-license-management.md) document the original integration and pilot checks.
 
 ## Documentation Maintenance
 
@@ -63,12 +67,3 @@ Keep procedures in the guide that owns the topic and link to them from other gui
 Keep README, LICENSE, AGENTS, and CHANGELOG at the repository root. Root `admin.md`, `orders.md`, `order-success.md`, and `terms.md` are Jekyll page sources. Worker and test READMEs stay beside their code, and shared submodules retain their own documentation.
 
 When moving a guide, update incoming links and check relative paths and section anchors from its new location. Keep this index current as guides are added or consolidated.
-
-- [Platform reuse batch 2](platform-reuse-batch2-2026-09-14.md): shared primitives, characterization and independent rollback.
-
-- [Software licensing](SOFTWARE_LICENSING.md): test-only complimentary and paid
-  licenses, combined checkout, renewal tax, refunds, Resend handoff and recovery.
-- [Licensing server secrets](SOFTWARE_SERVER_SECRETS.md): stable-root recovery,
-  bounded credential/signing-key rotation and the local authenticated admin preview.
-
-- [License management and gate evidence](release-evidence/2026-11-04-license-management.md): test-only customer/admin controls, payment recovery and verification boundaries.

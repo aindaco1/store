@@ -11,6 +11,8 @@ route, request schema, catalog/order model, Durable Object and KV policy,
 credential, Stripe/Resend/Cloudflare policy, side effect, deployment, and
 rollback decision.
 
+The Worker also uses Document Core for historical order CSV imports. The [software billing and licensing pilot](../docs/SOFTWARE_LICENSING.md) documents the test-mode configuration, authorized routes and recovery procedures for paid and complimentary licenses.
+
 The separately pinned Dust Wave Jekyll Template is compile-time source-upgrade
 tooling only. It is never imported by this Worker and is excluded from the
 generated public site.

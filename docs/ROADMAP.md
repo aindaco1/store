@@ -41,6 +41,7 @@ This file is a current capability inventory and forward plan, not release histor
 - [x] **Digital downloads** — Confirmed purchases receive durable entitlements with short-lived signed delivery, private/no-store responses, reusable R2-backed files, and item-level revoke or refresh controls.
 - [x] **Transactional email** — Store sends localized customer confirmations and super-admin notifications through Resend while keeping Stripe receipt email disabled for first-party orders.
 - [x] **Durable email delivery** — Order confirmations, event reminders, and consented abandoned-cart messages use a bounded outbox with idempotency, leases, backoff, delivery evidence, and suppression; provider failure does not roll back order or fulfillment truth.
+- [x] **Daily product reports** — Configured recipients receive the previous day’s confirmed purchases, lifetime totals and a full sales-history CSV. The scheduler skips days without qualifying sales. See [Email](EMAIL.md).
 - [x] **Automatic post-event thank-you** — Ticket and RSVP products may opt into one localized, deduplicated thank-you and support email after the event. The cutoff locks repository-backed activation, due-time reconciliation includes earlier confirmed purchasers, Settings previews unsaved English/Spanish copy without exposing recipients, and the durable outbox preserves suppression and retry boundaries.
 - [x] **Reminder and referral tools** — Signed resume and unsubscribe links, event reminders, referral and UTM links, QR exports, saved referrals, and suppression controls support consented lifecycle communication.
 
@@ -49,6 +50,8 @@ This file is a current capability inventory and forward plan, not release histor
 - [x] **Protected administration** — English and Spanish admin routes use magic links, signed sessions, CSRF and origin checks, role and scope enforcement, optional Turnstile, rate limits, and private/no-store responses.
 - [x] **Independent Store users** — Store user, login, session, history, and audit keys are isolated from Pool. The user editor asks for Name, Email, and Role and automatically assigns Store access to limited admins; settings and user management require a super admin. See the [release history index](README.md#capabilities-and-release-history) for rollout evidence.
 - [x] **Store operations dashboard** — Settings, Products, Orders, Downloads, Coupons, Analytics, Marketing, Inventory, users, readiness, plan usage, runtime diagnostics, and observability are available through one responsive dashboard.
+- [x] **Dashboard table controls** — Orders, Audit log, Coupons, Downloads, Top products and Recent reminder outcomes each remember their row limit. The Audit log adapts its filters and event layout to the available width.
+- [x] **Campaign reporting** — Analytics groups settled orders and their revenue by the saved UTM medium. Product filters use the matching order lines. The Top products CSV includes the full filtered ranking.
 - [x] **Repository-backed publishing** — Production product, configuration, and media changes use guarded GitHub writes; local development uses the test-only repository sidecar.
 - [x] **Order and fulfillment operations** — Admin can review orders, update item fulfillment, manage download access, check in attendees, inspect imported order context, and export operational data.
 - [x] **Session and audit review** — Super-admins can review or revoke sessions, search bounded redacted audit history, and export authorized audit details without exposing raw IP addresses, credentials, or customer rows in list metadata.
@@ -81,7 +84,7 @@ This file is a current capability inventory and forward plan, not release histor
 - [x] **Retention and offsite safeguards** — Readiness and retention tooling protects required daily, weekly, monthly, release, and newest snapshots and can verify encrypted copies on a distinct device or approved append-only S3-compatible archive.
 - [x] **Recovery rehearsals** — Synthetic Podman drills cover representative order, payment, email, reminder, audit, inventory, R2, quarantine, and derived-repair classes without production data or provider mutations.
 - [x] **Inventory recovery** — Aggregate-only reconciliation and a maker/checker Durable Object rebuild workflow require maintenance, webhook, reservation, provider-mode, acknowledgement, and audit controls.
-- [x] **No unattended production restore** — Scheduled workflows are limited to readiness and low-traffic preflight; captured-data recovery stays protected, preview-scoped, explicitly enabled, and independently reversible.
+- [x] **Scheduled backup capture and verification** — When enabled, a four-hour job captures encrypted production backups. A protected workflow can independently download, decrypt and verify an archive. Captured-data restore rehearsals target preview resources. See [Backup and restore](BACKUP_RESTORE.md).
 
 ### Development, testing, deployment, and shared foundations
 
@@ -89,7 +92,7 @@ This file is a current capability inventory and forward plan, not release histor
 - [x] **Configuration and setup tooling** — Setup, secret-name planning, resource validation, generated catalog synchronization, and local/production dry runs share validated helpers.
 - [x] **Comprehensive merge gate** — Secret, content, localization, syntax, unit, security, generated-site, SEO, Worker smoke, performance, accessibility, and responsive browser checks protect every reviewed change.
 - [x] **Release and provider evidence** — One release-smoke wrapper and focused evidence commands cover checkout, signed webhooks, fulfillment, accessibility, localization, SEO, providers, recovery, and no-send email paths.
-- [x] **Isolated provider-originated payment testing** — A persistent test-mode Stripe webhook targets a no-route/no-cron staging Worker with separate storage, staging-only signing secrets, disabled production providers, and rendered-email dry runs.
+- [x] **Isolated provider-originated payment testing** — Local Stripe CLI forwarding exercises webhook settlement. Hosted verification is opt-in and requires a reachable isolated test endpoint. The default staging Worker has separate storage, disabled public access, no cron and dry-run email.
 - [x] **Manual production deployment** — A reviewed workflow deploys the static site and Worker, purges relevant caches, and verifies production response and crawl behavior; merges and tags do not deploy automatically.
 - [x] **Pinned shared platform** — Store consumes characterized framework-neutral primitives from an immutable `dust-wave-platform` gitlink and exact package versions while retaining independent data, business rules, deployment, and rollback authority.
 - [x] **Versioned Jekyll golden-project integration** — Seventeen shared Liquid includes and Ruby plugins have one separately versioned, digest-bound template source with explicit check/sync tooling; Store retains checked-in copies and excludes the upgrade submodule from public output.
@@ -99,6 +102,10 @@ This file is a current capability inventory and forward plan, not release histor
 ## Future Features
 
 Keep these scoped to Store's goals and data model. Share implementation patterns with Pool where the underlying problem is the same, but do not import Pool-only concepts such as campaigns, pledges, Manage Pledge, embeds, creator diaries, votes, or supporter blasts. Prefer extending existing Store docs, email rendering, admin controls, setup tooling, Worker observability, and release scripts before adding parallel systems.
+
+### Software licensing
+
+- [ ] Complete production acceptance for the test-only ASCII VJ Remix licensing pilot. The pilot covers complimentary grants, paid checkout, renewal, recovery and administration. The remaining launch gates include production backup and restore acceptance and application distribution. See [Software licensing](SOFTWARE_LICENSING.md).
 
 ### Checkout and device acceptance
 

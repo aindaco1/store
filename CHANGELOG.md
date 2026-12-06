@@ -1,5 +1,30 @@
 # Changelog
 
+## v1.4.0 - 2026-12-06
+
+### Dashboard and reporting
+
+- Choose 25, 50, 100 or all rows independently in Orders, Audit log, Coupons, Downloads, Top products and Recent reminder outcomes. The Audit log aligns its filters, keeps timestamps readable and stacks labeled fields on narrow screens. Filtered exports include the full matching set.
+- Compare settled order counts and revenue by campaign channel (UTM medium), including untagged orders. Selecting a product scopes revenue to its order lines.
+- Daily product reports include the previous day’s sales, lifetime totals and a full sales-history CSV. Confirmed legacy imports contribute to lifetime history. Days without new qualifying purchases skip the send.
+- Product and settings editors share block editing controls. The dashboard renders QR codes locally and names download actions by item for screen readers. The Worker uses the shared CSV reader for historical order imports.
+
+### Storefront, checkout and fulfillment
+
+- Localized catalog cards use translated product names and descriptions, and rendered page titles follow the page locale. Build and deployment checks validate alternate languages and the canonical sitemap advertised by robots.txt.
+- Show the cart hold notice only for inventory-tracked tickets. Exercise concurrent and replayed Stripe webhook deliveries, inventory expiry and receipt retries in the regression suite.
+- Choose readable text colors for branded email and fold multilingual calendar lines in ticket downloads and email invitations. Outbox retries stop 23 hours after the first possible provider send and preserve ambiguous results for reconciliation.
+- Include the Spanish DUST WAVE Mug listing and catalog updates archiving The Perfect Casino Night, the A Night in Paradiso sponsorship and the Phantom of the Paradise edition.
+
+### Operations and test-only licensing
+
+- Backup capture retries a failed KV read once, and archive verification hashes large files with bounded memory. Retention and preview cleanup validate their plans before deleting data. Off-device verification compares the copy against the planned archive digest.
+- Staging disables public Worker and preview URLs by default. Local Stripe CLI delivery remains available, and hosted webhook verification is opt-in.
+- The ASCII VJ Remix licensing pilot adds a dedicated Licenses tab, complimentary grants, paid billing, renewals, refunds and operator recovery in test mode. Mixed software and physical carts require a fresh review if the selected shipping service disappears. Provider acceptance and encrypted recovery rehearsals are documented in the [pilot guide](docs/SOFTWARE_LICENSING.md). Production software sales remain disabled.
+- Update the shared Platform pin to 0.67.0 and refresh Worker tax data, Wrangler, browser testing, coverage and CI dependencies.
+
+The [complete changes since the previous tag](https://github.com/aindaco1/store/compare/v1.3.13...v1.4.0) start at v1.3.13. For upgrades from the previous published GitHub release, v1.3.11, the intervening tags also introduced checkout and tax improvements, four-hour encrypted backup capture and verification, and per-product daily reporting. See the v1.3.12 and v1.3.13 entries below and the [full upgrade comparison](https://github.com/aindaco1/store/compare/v1.3.11...v1.4.0).
+
 ## v1.3.13 - 2026-10-28
 
 - Add per-product daily order reports with multiple recipients in Create and Edit, sent at 7 AM in the store time zone on days with confirmed purchases.
