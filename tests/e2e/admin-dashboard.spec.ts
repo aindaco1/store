@@ -4359,9 +4359,12 @@ test.describe('Admin Dashboard', () => {
     await reloadAdmin('/admin/?admin_login=persist-token-orders');
     await selectAdminSection(page, 'Orders');
     await expect(page.locator('#admin-panel-store-orders')).toBeVisible();
+    const fiftyRows = page.getByRole('group', { name: 'Rows' }).getByRole('button', { name: '50' });
+    await fiftyRows.click();
     await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('store-admin-dashboard-state:v1') || '{}').tab)).toBe('store-orders');
 
     await reloadAdmin('/admin/?admin_login=persist-token-orders-refresh');
+    await expect(fiftyRows).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#admin-tab-store-orders')).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('#admin-panel-store-orders')).toBeVisible();
 
