@@ -948,6 +948,29 @@ describe('Workers Cache admin endpoints', () => {
     expect(env.STORE_STATE.get.mock.calls.some(([key]) => String(key).startsWith('store-admin-audit:'))).toBe(false);
   });
 
+  it('applies the audit row size after filtering and returns all matches within the scan bound', async () => {
+    const env = buildEnv();
+    const ctx = buildCtx();
+    const session = await createAdminSession(env, ctx);
+    for (let index = 0; index < 300; index++) {
+      const action = index < 275 ? 'store_product:update' : 'workers_cache:purge';
+      const metadata = { action, createdAt: '2026-12-05T12:00:00Z', adminEmail: 'admin@example.com' };
+      await env.STORE_STATE.put('store-admin-audit:' + index, '{}', { metadata });
+    }
+    for (const [limit, returned] of [['25', 25], ['999', 250], ['all', 275]] as const) {
+      const url = new URL('/admin/audit', WORKER_BASE);
+      url.searchParams.set('action', 'store_product');
+      url.searchParams.set('limit', limit);
+      const response = await worker.fetch(new Request(url, {
+        headers: { Cookie: session.cookie, Origin: SITE_BASE, 'CF-Connecting-IP': requestIp() }
+      }), env, ctx);
+      expect(response.status).toBe(200);
+      const data = await response.json();
+      expect(data.page).toMatchObject({ matched: 275, returned, valueReads: 0 });
+      expect(data.rows).toHaveLength(returned);
+    }
+  });
+
   it('allows deploy-secret cache purges without storing the secret in audit data', async () => {
     const purgeSecret = 's3cr3t-cache-purge-token';
     const env = buildEnv({ WORKERS_CACHE_PURGE_SECRET: purgeSecret });

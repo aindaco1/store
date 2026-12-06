@@ -1675,11 +1675,6 @@ textarea.admin-settings__input--readonly {
   overflow-x: auto;
 }
 
-.admin-store-marketing__referrals-table,
-.admin-store-marketing__outcomes-table {
-  @include admin-table;
-}
-
 .admin-store-marketing__referral-link {
   display: inline-block;
   max-width: 100%;
@@ -1810,6 +1805,48 @@ textarea.admin-settings__input--readonly {
   min-width: 0;
 }
 
+.admin-audit-review {
+  container: audit-review / inline-size;
+  width: 100%;
+
+  .admin-table-header > [role="status"] { flex: 1 1 13rem; }
+}
+
+.admin-audit-review__filters {
+  display: grid;
+  align-items: end;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  max-width: none;
+  width: 100%;
+}
+
+.admin-audit-review__actions {
+  @include admin-action-row(8px);
+  grid-column: 1 / -1;
+
+  .btn {
+    min-height: 2.625rem;
+    padding-inline: 0.875rem;
+  }
+}
+
+@container audit-review (min-width: 70rem) {
+  .admin-audit-review__filters {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  }
+  .admin-audit-review__actions { grid-column: auto; }
+}
+
+@container audit-review (max-width: 36rem) {
+  .admin-audit-review__filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@container audit-review (max-width: 24rem) {
+  .admin-audit-review__filters { grid-template-columns: minmax(0, 1fr); }
+  .admin-audit-review .admin-table-rows { margin-inline-start: 0; }
+}
+
 .admin-store-analytics__results,
 .admin-store-readiness__results,
 .admin-store-downloads__results,
@@ -1828,14 +1865,60 @@ textarea.admin-settings__input--readonly {
   overflow-x: auto;
 }
 
-.admin-store-analytics__table,
-.admin-store-readiness__table,
-.admin-store-downloads__table,
-.admin-store-coupons__table,
-.admin-store-orders__attendance-table,
-.admin-store-orders__table,
-.admin-store-products__table {
+:is(
+  .admin-audit-review__table,
+  .admin-store-analytics__table,
+  .admin-store-readiness__table,
+  .admin-store-downloads__table,
+  .admin-store-coupons__table,
+  .admin-store-orders__attendance-table,
+  .admin-store-orders__table,
+  .admin-store-products__table,
+  .admin-store-products__variants-table,
+  .admin-store-marketing__referrals-table,
+  .admin-store-marketing__outcomes-table
+) {
   @include admin-table;
+}
+
+.admin-audit-review__table {
+  table-layout: fixed;
+
+  th, td { padding: 8px 10px; }
+  th:first-child { width: 7.5rem; }
+  th:last-child { width: 18%; }
+  td { overflow-wrap: anywhere; }
+}
+
+@container audit-review (max-width: 36rem) {
+  .admin-audit-review__table {
+    background: transparent;
+    border: 0;
+    display: block;
+
+    thead {
+      clip-path: inset(50%);
+      height: 1px;
+      overflow: hidden;
+      position: absolute;
+      width: 1px;
+    }
+    tbody { display: grid; gap: 10px; }
+    tbody tr {
+      @include admin-surface(12px);
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+    }
+    td {
+      border: 0;
+      display: grid;
+      grid-template-columns: minmax(5rem, 30%) minmax(0, 1fr);
+      gap: 8px;
+      padding: 0;
+    }
+    td::before { @include admin-label; content: attr(data-label); }
+  }
 }
 
 .admin-store-orders__sort {
@@ -4156,7 +4239,6 @@ textarea.admin-settings__input--readonly {
 }
 
 .admin-store-products__variants-table {
-  @include admin-table;
   min-width: 0;
   table-layout: fixed;
   width: 100%;

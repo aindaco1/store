@@ -63,6 +63,7 @@ admin:
   audit_preparing_csv: Preparando CSV de auditoría...
   audit_csv_started: Se inició la descarga del CSV de auditoría.
   audit_summary: "%{count} eventos coincidentes. Se excluyen las cargas sensibles de los eventos."
+  audit_single_event: "1 evento coincidente. Se excluyen las cargas sensibles de los eventos."
   audit_none: No hay eventos de auditoría coincidentes.
   audit_time: Hora
   audit_admin: Administración
@@ -262,6 +263,13 @@ admin:
   rsvp_remove_choice_number: "Quitar la opción %{number}"
   tableRows: "Filas"
   tableRowsAll: "Todas"
+  tableCounts:
+    coupons: { one: "1 cupón", many: "%{count} cupones" }
+    downloads: { one: "1 archivo", many: "%{count} archivos" }
+    licenses: { one: "1 licencia", many: "%{count} licencias" }
+    topProducts: { one: "1 producto", many: "%{count} productos" }
+    reminderOutcomes: { one: "1 resultado", many: "%{count} resultados" }
+  tableCountShown: "Mostrando %{total}"
   oneOrder: "1 pedido"
   orderCount: "%{count} pedidos"
   tableVisibleRange: "1–%{shown} de %{total}"
@@ -837,6 +845,7 @@ software:
   issue: "Emitir licencia"
   grant_saved: "Solicitud guardada: %{id}. La emisión y el envío del correo pueden estar pendientes."
   refresh_grants: "Actualizar licencias de cortesía"
+  invalid_grant_page: "No se pudo cargar la siguiente página de licencias."
   more: "Cargar más"
   grant_pending: "Emisión pendiente"
   grant_granted: "Emitida; correo pendiente"

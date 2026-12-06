@@ -29,6 +29,7 @@ describe('complimentary license handoff',()=>{
  it('paginates operator status without exposing keys or internal hashes',async()=>{
   for(let i=0;i<30;i++)await call('issue',payload(`page-${String(i).padStart(2,'0')}`));
   const first=await call('list');expect(first.grants).toHaveLength(25);
+  const expanded=await call('list',{limit:50});expect(expanded.grants).toHaveLength(30);expect(expanded.cursor).toBeNull();
   const second=await call('list',{cursor:first.cursor});expect(second.grants).toHaveLength(5);expect(second.cursor).toBeNull();
   expect(new Set([...first.grants,...second.grants].map((g:any)=>g.id)).size).toBe(30);
   expect(JSON.stringify(first)).not.toContain('keyHash');expect(JSON.stringify(first)).not.toContain('DW-');

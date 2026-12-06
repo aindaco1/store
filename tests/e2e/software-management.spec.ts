@@ -105,6 +105,46 @@ test('hosted setup returns through verified completion and existing invoice reco
   await expect(page).toHaveURL('https://invoice.stripe.com/i/fixture');
   expect(calls.find(call=>call.path.endsWith('/invoice-page'))?.body.invoiceId).toBe('in_due');
 });
+for (const lang of ['en', 'es']) test(`pages the complimentary license list with the shared header in ${lang}`, async ({ page }) => {
+  await fixture(page, { paid: false });
+  const grants = Array.from({ length: 121 }, (_, i) => ({
+    id: 'grant-' + i, email: 'operator-' + i + '@example.test', policy: { kind: 'lifetime' }, state: 'queued'
+  }));
+  const requests: number[] = [];
+  await page.route(worker + '/admin/store/licenses/list', route => {
+    const { cursor, limit } = route.request().postDataJSON();
+    const start = cursor ? grants.findIndex(grant => grant.id === cursor) + 1 : 0;
+    const batch = grants.slice(start, start + limit);
+    requests.push(limit);
+    return route.fulfill({ headers, json: { grants: batch, cursor: start + batch.length < grants.length ? batch.at(-1)?.id : null } });
+  });
+  const path = (lang === 'es' ? '/es' : '') + '/admin/?tab=store-licenses';
+  await page.goto(path, { waitUntil: 'domcontentloaded' });
+  const root = page.locator('#admin-software-management');
+  const refresh = root.getByRole('button', { name: lang === 'es' ? 'Actualizar licencias de cortesía' : 'Refresh complimentary licenses' });
+  const more = root.getByRole('button', { name: lang === 'es' ? 'Cargar más' : 'Load more', exact: true });
+  const count = root.locator('[data-table-count="licenses"]');
+  const controls = root.getByRole('group', { name: lang === 'es' ? 'Filas' : 'Rows' });
+  await refresh.click();
+  await expect(count).toHaveText(lang === 'es' ? 'Mostrando 25 licencias' : 'Showing 25 licenses');
+  await controls.getByRole('button', { name: '50' }).click();
+  await more.click();
+  await expect(root.locator('h4')).toHaveCount(100);
+  await controls.getByRole('button', { name: lang === 'es' ? 'Todas' : 'All' }).click();
+  await expect(count).toHaveText(lang === 'es' ? '121 licencias' : '121 licenses');
+  await expect(root.locator('h4')).toHaveCount(121);
+  await expect(more).toBeHidden();
+  expect(requests).toEqual([25, 25, 50, 100]);
+  await controls.getByRole('button', { name: '25' }).click();
+  await expect(count).toHaveText(lang === 'es' ? '1–25 de 121 licencias' : '1–25 of 121 licenses');
+  await controls.getByRole('button', { name: lang === 'es' ? 'Todas' : 'All' }).click();
+  expect(requests).toEqual([25, 25, 50, 100]);
+  await page.goto(path, { waitUntil: 'domcontentloaded' });
+  await refresh.click();
+  await expect(count).toHaveText(lang === 'es' ? '121 licencias' : '121 licenses');
+  await expect(root.locator('h4')).toHaveCount(121);
+});
+
 test('operator refund retries preserve money request identity and complimentary issuance is explicit',async ({page}, testInfo)=>{
   const calls=await fixture(page,{lostRefund:true});
   await page.goto('/admin/?tab=store-licenses',{waitUntil:'domcontentloaded'});

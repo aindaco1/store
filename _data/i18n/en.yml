@@ -63,6 +63,7 @@ admin:
   audit_preparing_csv: Preparing audit CSV...
   audit_csv_started: Audit CSV download started.
   audit_summary: "%{count} matching events. Sensitive event payloads are excluded."
+  audit_single_event: "1 matching event. Sensitive event payloads are excluded."
   audit_none: No matching audit events.
   audit_time: Time
   audit_admin: Admin
@@ -262,6 +263,13 @@ admin:
   rsvp_remove_choice_number: "Remove choice %{number}"
   tableRows: "Rows"
   tableRowsAll: "All"
+  tableCounts:
+    coupons: { one: "1 coupon", many: "%{count} coupons" }
+    downloads: { one: "1 file", many: "%{count} files" }
+    licenses: { one: "1 license", many: "%{count} licenses" }
+    topProducts: { one: "1 product", many: "%{count} products" }
+    reminderOutcomes: { one: "1 outcome", many: "%{count} outcomes" }
+  tableCountShown: "Showing %{total}"
   oneOrder: "1 order"
   orderCount: "%{count} orders"
   tableVisibleRange: "1–%{shown} of %{total}"
@@ -837,6 +845,7 @@ software:
   issue: "Issue license"
   grant_saved: "Request saved: %{id}. Issuance and email delivery may still be pending."
   refresh_grants: "Refresh complimentary licenses"
+  invalid_grant_page: "Unable to load the next page of licenses."
   more: "Load more"
   grant_pending: "Issuance pending"
   grant_granted: "Issued; email pending"

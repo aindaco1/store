@@ -120,11 +120,12 @@ export function complimentaryLicenses(ctx, env) {
     try { return { ...await manageLicense(env,{id,key:await verifiedKey(record),product:record.payload.product},'complimentary','recover'), email: record.payload.email, state: record.state }; }
     catch { return { status: 503, error: 'Original licensing key secret required' }; }
   }
-  async function list({ cursor = '' } = {}) {
+  async function list({ cursor = '', limit = 25 } = {}) {
     if (!softwareLicensingEnabled(env) || (cursor && !validId(cursor))) return { status: 400, error: 'Invalid license list' };
-    const rows = [...(await ctx.storage.list({ prefix: RECORD_PREFIX, ...(cursor ? { startAfter: RECORD_PREFIX + cursor } : {}), limit: 26 })).values()];
-    return { grants: rows.slice(0,25).map(record => ({ ...record.payload, state: record.state, grantedAt: record.grantedAt || null })),
-      cursor: rows.length > 25 ? rows[24].payload.id : null };
+    const size = Number.isSafeInteger(limit) ? Math.max(1, Math.min(limit, 100)) : 25;
+    const rows = [...(await ctx.storage.list({ prefix: RECORD_PREFIX, ...(cursor ? { startAfter: RECORD_PREFIX + cursor } : {}), limit: size + 1 })).values()];
+    return { grants: rows.slice(0, size).map(record => ({ ...record.payload, state: record.state, grantedAt: record.grantedAt || null })),
+      cursor: rows.length > size ? rows[size - 1].payload.id : null };
   }
   async function administer(p) {
     if(!softwareLicensingEnabled(env) || !validId(p.grantId) || !isLicenseAdministrationAction(p.action))return {status:400,error:'Invalid license'};
