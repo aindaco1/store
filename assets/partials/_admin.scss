@@ -843,7 +843,7 @@ textarea.admin-settings__input--readonly {
 }
 
 .admin-settings__rich-inline,
-.admin-settings__email-list,
+.admin-items,
 .admin-settings__checkbox-list {
   display: grid;
   gap: 8px;
@@ -866,7 +866,7 @@ textarea.admin-settings__input--readonly {
 }
 
 .admin-settings__rich-inline-editor,
-.admin-settings__email-list {
+.admin-items {
   background: $surface--base;
   border: 1px solid $border--strong;
   border-radius: $radius--sm;
@@ -890,7 +890,7 @@ textarea.admin-settings__input--readonly {
   line-height: 1.5;
 }
 
-.admin-settings__email-list {
+.admin-items {
   align-items: center;
   box-sizing: border-box;
   display: flex;
@@ -909,11 +909,11 @@ textarea.admin-settings__input--readonly {
   }
 }
 
-.admin-settings__email-list-items {
+.admin-items__list {
   display: contents;
 }
 
-.admin-settings__email-token {
+.admin-items__item {
   align-items: center;
   background: $surface--subtle;
   border: 1px solid $border--default;
@@ -925,12 +925,12 @@ textarea.admin-settings__input--readonly {
   padding: 4px 6px;
 }
 
-.admin-settings__email-token > span {
+.admin-items__item > span {
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
-.admin-settings__email-token button {
+.admin-items__item button {
   background: transparent;
   border: 0;
   color: $color--secondary;
@@ -940,7 +940,7 @@ textarea.admin-settings__input--readonly {
   padding: 0 2px;
 }
 
-.admin-settings__email-list-input {
+.admin-items__input {
   -webkit-appearance: none;
   appearance: none;
   background: transparent;
@@ -957,8 +957,8 @@ textarea.admin-settings__input--readonly {
   padding: 0;
 }
 
-.admin-settings__email-list-input:focus,
-.admin-settings__email-list-input:focus-visible {
+.admin-items__input:focus,
+.admin-items__input:focus-visible {
   background: transparent;
   border: 0;
   box-shadow: none;

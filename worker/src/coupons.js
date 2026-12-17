@@ -1,21 +1,19 @@
+import { discountCents as calculateDiscount, normalizeCouponCode as normalizeCode, validCouponCode }
+  from '../../shared/dust-wave-platform/packages/coupon-core/src/index.js';
 import { PAY_WHAT_YOU_WANT } from './product-pricing.js';
 
 export const STORE_COUPONS_STORAGE_KEY = 'store-coupons:v1';
 
-const COUPON_CODE_PATTERN = /^[A-Z0-9][A-Z0-9_-]{1,39}$/;
 const COUPON_STATUSES = new Set(['active', 'draft']);
 const COUPON_DISCOUNT_TYPES = new Set(['percent', 'amount']);
 const COUPON_APPLIES_TO = new Set(['cart', 'products']);
 
 export function normalizeCouponCode(value = '') {
-  return String(value || '')
-    .trim()
-    .replace(/\s+/g, '')
-    .toUpperCase();
+  return normalizeCode(String(value || ''));
 }
 
 export function couponCodeIsValid(value = '') {
-  return COUPON_CODE_PATTERN.test(normalizeCouponCode(value));
+  return validCouponCode(String(value || ''));
 }
 
 export function normalizeStoreCoupon(input = {}, options = {}) {
@@ -38,7 +36,7 @@ export function normalizeStoreCoupon(input = {}, options = {}) {
   const percentOff = normalizeCouponPercent(input.percentOff ?? input.percent_off ?? previous.percentOff);
   const amountOffCents = normalizeCouponAmountCents(input.amountOffCents ?? input.amount_off_cents ?? previous.amountOffCents);
 
-  if (!COUPON_CODE_PATTERN.test(code)) {
+  if (!validCouponCode(code)) {
     errors.push('Coupon code must be 2-40 characters using letters, numbers, hyphens, or underscores.');
   }
   if (description.length > 300) {
@@ -213,7 +211,7 @@ export async function applyStoreCouponCode(env = {}, couponCode = '', validation
   const code = normalizeCouponCode(couponCode);
   if (!code) return { ok: true, validation, coupon: null, discountCents: 0 };
 
-  if (!COUPON_CODE_PATTERN.test(code)) {
+  if (!validCouponCode(code)) {
     return couponApplicationError('coupon_invalid', 'Coupon code is invalid.', { status: 422, code });
   }
 
@@ -258,9 +256,18 @@ export function applyStoreCouponToValidation(validation = {}, coupon = {}) {
     });
   }
 
-  const targetDiscountCents = coupon.discountType === 'percent'
-    ? Math.min(eligibleSubtotalCents, Math.round((eligibleSubtotalCents * normalizeCouponPercent(coupon.percentOff)) / 100))
-    : Math.min(eligibleSubtotalCents, normalizeCouponAmountCents(coupon.amountOffCents));
+  // Round once across eligible merchandise. Allocation below stays Store-specific.
+  const percent = coupon.discountType === 'percent';
+  const value = percent
+    ? Math.round(normalizeCouponPercent(coupon.percentOff) * 100)
+    : normalizeCouponAmountCents(coupon.amountOffCents);
+  let targetDiscountCents = 0;
+  try {
+    targetDiscountCents = calculateDiscount(eligibleSubtotalCents, percent ? 'percent' : 'amount', value);
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+    // Invalid or unsafe amounts follow the same public validation path as zero.
+  }
 
   if (targetDiscountCents <= 0) {
     return couponApplicationError('coupon_not_eligible', 'Coupon code does not apply to this cart.', {
