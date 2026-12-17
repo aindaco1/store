@@ -163,6 +163,28 @@ describe('cart runtime loader', () => {
     expect(document.querySelectorAll<HTMLScriptElement>('script[data-store-cart-runtime-script]')).toHaveLength(runtimeScriptKeys.length);
   });
 
+  it('starts downloads on intent and retries a failed dependency before executing the rest', async () => {
+    installLoaderScript();
+    await import('../../assets/js/cart-runtime-loader.js');
+    const load = () => (window as any).StoreCartRuntime.load('test');
+    const hints = () => Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel=preload][as=script]'));
+    expect(hints()).toHaveLength(0);
+    const request = load();
+    await Promise.resolve();
+    const downloads = hints().map(link => link.href);
+    const scripts = document.querySelectorAll('script[data-store-cart-runtime-script]');
+    expect(scripts).toHaveLength(1);
+    scripts[0].dispatchEvent(new Event('error'));
+    await expect(request).rejects.toThrow('checkout-utils-browser.js');
+    expect(hints()).toHaveLength(0);
+    const harness = installRuntimeScriptHarness();
+    await expect(load()).resolves.toBe(harness.provider);
+    expect(harness.appended).toEqual(runtimeScriptKeys);
+    const loaded = Array.from(document.querySelectorAll<HTMLScriptElement>('script[data-store-cart-runtime-script]'));
+    expect(downloads).toEqual(loaded.map(script => script.src));
+    expect(hints()).toHaveLength(0);
+  });
+
   it('loads the runtime and replays the original Store add button click', async () => {
     installLoaderScript();
     const providerClick = vi.fn();

@@ -407,12 +407,14 @@ test.describe('Store Public Page Controls', () => {
     await expect(cart.locator('input[type="number"]').first()).toHaveValue('2');
     await expect(cart).toContainText('Subtotal $60.00');
 
-    await cart.locator('button', { hasText: '+' }).click();
+    await cart.locator('button', { hasText: '+' }).press('Enter');
     await expect(cart.locator('input[type="number"]').first()).toHaveValue('3');
+    await expect(cart.locator('[data-cart-item-quantity-step="1"]')).toBeFocused();
     await expect(cart).toContainText('Subtotal $90.00');
 
-    await cart.locator('button', { hasText: '-' }).click();
+    await cart.locator('button', { hasText: '-' }).press('Enter');
     await expect(cart.locator('input[type="number"]').first()).toHaveValue('2');
+    await expect(cart.locator('[data-cart-item-quantity-step="-1"]')).toBeFocused();
     await expect(cart).toContainText('Subtotal $60.00');
     await expectNoHorizontalOverflow(page);
   });

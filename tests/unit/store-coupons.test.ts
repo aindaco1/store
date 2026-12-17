@@ -276,3 +276,23 @@ describe('Store coupons', () => {
     });
   });
 });
+
+import discountCases from '../../shared/dust-wave-platform/packages/coupon-core/test/discount-cases.json';
+
+describe('eligible subtotal rounding', () => {
+  it.each(discountCases)('applies $type $value to $subtotal cents', ({ subtotal, type, value, discount }) => {
+    const input = {items: [
+      {productId: 'one', subtotalCents: 1},
+      {productId: 'two', subtotalCents: subtotal - 1},
+      {productId: 'other', subtotalCents: 500}
+    ]};
+    const result = applyStoreCouponToValidation(input, {
+      appliesTo: 'products', productIds: ['one', 'two'], discountType: type,
+      percentOff: value / 100, amountOffCents: value
+    });
+    expect(result.discountCents).toBe(discount);
+    const [one, two, other] = result.validation.items;
+    expect(one.discountCents + two.discountCents).toBe(discount);
+    expect(other.discountCents).toBe(0);
+  });
+});

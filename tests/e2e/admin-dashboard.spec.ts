@@ -2726,7 +2726,7 @@ test.describe('Admin Dashboard', () => {
     await expect(page.locator('#admin-store-marketing-abandoned-health')).toContainText('Reminder suppression');
     await expect(page.locator('#admin-store-marketing-abandoned-health')).toContainText('buyer@example.com');
     await page.locator('#admin-store-abandoned-suppression-email').fill('second@example.com, third@example.com,');
-    await expect(page.locator('#admin-store-marketing-abandoned-health .admin-settings__email-token')).toHaveText([
+    await expect(page.locator('#admin-store-marketing-abandoned-health .admin-items__item')).toHaveText([
       'second@example.comx',
       'third@example.comx'
     ]);

@@ -1,27 +1,27 @@
-import { execFileSync } from 'node:child_process';
+import { assertConsumerPin } from '../../shared/dust-wave-platform/packages/test-core/src/consumer-pin.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const repositoryRoot = process.cwd();
 const platformRoot = `${repositoryRoot}/shared/dust-wave-platform`;
-const expectedCommit = '99da55e03b43c60c9d6630d485cbb91f229aed77';
-const expectedVersions = {
-  "@dustwave/platform-workspace": "0.67.0",
-  "@dustwave/admin-shell": "0.21.0",
-  "@dustwave/document-core": "0.2.0",
-  "@dustwave/build-core": "0.2.0",
-  "@dustwave/design-core": "0.3.1",
-  "@dustwave/inventory-core": "0.1.0",
-  "@dustwave/media-core": "0.7.1",
-  "@dustwave/node-core": "0.1.0",
-  "@dustwave/product-video-core": "0.1.0",
-  "@dustwave/release-core": "0.7.2",
-  "@dustwave/shipping-core": "0.2.1",
-  "@dustwave/site-shell": "0.6.1",
-  "@dustwave/tax-core": "0.4.1",
-  "@dustwave/test-core": "0.7.0",
-  "@dustwave/timed-text": "0.11.2",
-  "@dustwave/worker-core": "0.22.0"
+const expectedCommit = '0a48281d6ab7ae69aa2335ed2887808b4a3c7675';
+const packages = {
+  "admin-shell": "0.23.0",
+  "build-core": "0.3.0",
+  "coupon-core": "0.1.0",
+  "design-core": "0.3.1",
+  "document-core": "0.2.0",
+  "inventory-core": "0.1.0",
+  "media-core": "0.7.1",
+  "node-core": "0.1.0",
+  "product-video-core": "0.1.0",
+  "release-core": "0.7.2",
+  "shipping-core": "0.2.1",
+  "site-shell": "0.6.1",
+  "tax-core": "0.4.1",
+  "test-core": "0.9.0",
+  "timed-text": "0.11.2",
+  "worker-core": "0.23.0"
 };
 
 function readJson(relativePath: string) {
@@ -29,46 +29,15 @@ function readJson(relativePath: string) {
 }
 
 describe('shared platform pin', () => {
-  it('checks out the reviewed immutable commit from the canonical remote', () => {
-    const checkedOutCommit = execFileSync(
-      'git',
-      ['-C', platformRoot, 'rev-parse', 'HEAD'],
-      { encoding: 'utf8' }
-    ).trim();
-    const gitmodules = readFileSync(`${repositoryRoot}/.gitmodules`, 'utf8');
-
-    expect(checkedOutCommit).toBe(expectedCommit);
-    expect(gitmodules).toContain('url = https://github.com/aindaco1/dust-wave-platform.git');
-    expect(gitmodules).not.toMatch(/^\s*branch\s*=/m);
-  });
-
-  it('keeps every package at the reviewed release version', () => {
-    const manifests = [
-      'shared/dust-wave-platform/package.json',
-      'shared/dust-wave-platform/packages/admin-shell/package.json',
-      'shared/dust-wave-platform/packages/document-core/package.json',
-      'shared/dust-wave-platform/packages/build-core/package.json',
-      'shared/dust-wave-platform/packages/design-core/package.json',
-      'shared/dust-wave-platform/packages/inventory-core/package.json',
-      'shared/dust-wave-platform/packages/node-core/package.json',
-      'shared/dust-wave-platform/packages/media-core/package.json',
-      'shared/dust-wave-platform/packages/product-video-core/package.json',
-      'shared/dust-wave-platform/packages/release-core/package.json',
-      'shared/dust-wave-platform/packages/shipping-core/package.json',
-      'shared/dust-wave-platform/packages/site-shell/package.json',
-      'shared/dust-wave-platform/packages/tax-core/package.json',
-      'shared/dust-wave-platform/packages/test-core/package.json',
-      'shared/dust-wave-platform/packages/timed-text/package.json',
-      'shared/dust-wave-platform/packages/worker-core/package.json'
-    ].map(readJson);
-
-    expect(Object.fromEntries(manifests.map(({ name, version }) => [name, version])))
-      .toEqual(expectedVersions);
+  it('uses the reviewed immutable checkout, gitlink, remote and package versions', () => {
+    assertConsumerPin({ root: repositoryRoot, expectedCommit, packages });
+    expect(readJson('shared/dust-wave-platform/package.json').version).toBe('0.71.0');
+    expect(readFileSync('.gitmodules', 'utf8')).not.toMatch(/^\s*branch\s*=/m);
   });
 
   it('retains every shared browser and Worker source consumed by Store', () => {
     const consumedPaths = [
-      'packages/site-shell/src/script-loader-browser.js',
+      'packages/coupon-core/src/index.js',
       'packages/site-shell/src/checkout-utils-browser.js',
       'packages/site-shell/src/checkout-utils.js',
       'packages/tax-core/src/address-consistency.js',
@@ -76,6 +45,7 @@ describe('shared platform pin', () => {
       'packages/tax-core/data/us-postal.json',
       'packages/tax-core/data/open-us-tax.json',
       'packages/admin-shell/src/table-rows-browser.js',
+      'packages/admin-shell/src/multi-item-input-browser.js',
       'packages/admin-shell/src/tabs-browser.js',
       'packages/admin-shell/src/dirty-controls-browser.js',
       'packages/admin-shell/src/editor-media-browser.js',

@@ -124,6 +124,7 @@
       }
 
       function handleError() {
+        script.remove();
         reject(new Error('Failed to load cart runtime script: ' + scriptDef.file));
       }
 
@@ -160,7 +161,19 @@
 
     if (runtimePromise) return runtimePromise;
 
-    runtimePromise = runtimeScripts.reduce(function(promise, scriptDef) {
+    // Start downloads together on intent, but only execute each script
+    // after its dependencies have loaded successfully.
+    var pending = runtimeScripts.filter(function(def) { return !def.ready(); });
+    var hints = pending.map(function(def) {
+      var link = document.createElement('link');
+      link.rel = 'preload';
+      link.setAttribute('as', 'script');
+      link.href = resolveScriptUrl(def.file);
+      document.head.appendChild(link);
+      return link;
+    });
+
+    runtimePromise = pending.reduce(function(promise, scriptDef) {
       return promise.then(function() {
         return loadScript(scriptDef);
       });
@@ -182,6 +195,9 @@
           message: error?.message || String(error)
         });
         throw error;
+      })
+      .finally(function() {
+        hints.forEach(function(link) { link.remove(); });
       });
 
     return runtimePromise;

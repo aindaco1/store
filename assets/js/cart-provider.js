@@ -3848,7 +3848,16 @@
       cartBackgroundUnlock = null;
     }
 
-    function focusCartDialog(panel) {
+    function focusCartDialog(panel, previous) {
+      // The cart replaces its rows on every change. Retain the same quantity
+      // control, or move to a safe action when the focused row was removed.
+      if (previous?.dataset.cartItemId) {
+        const controls = Array.from(panel.querySelectorAll('[data-cart-item-id]'))
+          .filter(node => node.dataset.cartItemId === previous.dataset.cartItemId);
+        const target = controls.find(node => !node.disabled && node.dataset.cartItemQuantityStep === previous.dataset.cartItemQuantityStep)
+          || controls.find(node => node.hasAttribute('data-cart-item-quantity'));
+        if (target) return target.focus();
+      }
       const preferred =
         panel.querySelector('[data-cart-dialog-initial-focus]') ||
         panel.querySelector('[data-cart-close]') ||
@@ -3861,9 +3870,8 @@
       } catch (_error) {}
     }
 
-    function activateCartDialog(root) {
-      const panel = root.querySelector('.store-first-party-cart__panel') ||
-        root.querySelector('.store-first-party-cart__panel');
+    function activateCartDialog(root, previous) {
+      const panel = root.querySelector('.store-first-party-cart__panel');
       if (!(panel instanceof HTMLElement)) return;
 
       cartBackgroundUnlock = lockCartBackground(root);
@@ -3904,8 +3912,8 @@
         document.removeEventListener('keydown', handleKeydown, true);
       };
 
-      if (cartShouldFocusAfterRender) {
-        focusCartDialog(panel);
+      if (cartShouldFocusAfterRender || previous) {
+        focusCartDialog(panel, previous);
         cartShouldFocusAfterRender = false;
       }
     }
@@ -3958,8 +3966,6 @@
 
     function renderFirstPartyCart() {
       const root = ensureFirstPartyCartRoot();
-      document.documentElement.classList.toggle('store-cart-open', Boolean(root) && isCartOpen);
-      document.body.classList.toggle('store-cart-open', Boolean(root) && isCartOpen);
       document.documentElement.classList.toggle('store-cart-open', Boolean(root) && isCartOpen);
       document.body.classList.toggle('store-cart-open', Boolean(root) && isCartOpen);
       if (!root) return;
@@ -4362,6 +4368,8 @@
         teardownActiveCustomCheckoutMount();
       }
 
+      const previous = !isCheckoutPreview && document.activeElement?.matches?.('[data-cart-item-id], [data-remove-item]')
+        ? document.activeElement : null;
       root.innerHTML = `
         <div class="store-first-party-cart__backdrop" data-cart-close></div>
         <div
@@ -4388,7 +4396,7 @@
         </div>
       `;
       root.setAttribute('aria-hidden', 'false');
-      activateCartDialog(root);
+      activateCartDialog(root, previous);
       emitCartSummaryUpdated();
       if (wantsCustomCheckout) syncInlineCheckout(root);
       else if (checkoutHold) syncCheckoutHoldUI();
