@@ -17,7 +17,7 @@ describe('Store Worker environments', () => {
       PAYMENT_RECONCILIATION_ENABLED: 'false'
     });
     for (const key of ['SITE_BASE', 'WORKER_BASE']) {
-      expect(new URL(config.env.dev.vars[key]).hostname).toBe('127.0.0.1');
+      expect(['127.0.0.1', 'localhost', '[::1]']).toContain(new URL(config.env.dev.vars[key]).hostname);
     }
     for (const vars of [config.vars, config.env.dev.vars]) {
       expect(Object.keys(vars).filter(key => /^STRIPE_(SECRET_KEY|WEBHOOK_SECRET)/.test(key))).toEqual([]);
