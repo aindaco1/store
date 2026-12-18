@@ -52,6 +52,10 @@ jobs:
       - name: Install worker dependencies
         run: npm ci --prefix worker
 
+      - name: Validate production Worker bundle
+        working-directory: worker
+        run: npx wrangler deploy --dry-run --env=""
+
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
 

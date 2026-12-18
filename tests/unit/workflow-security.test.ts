@@ -145,7 +145,12 @@ describe('workflow security posture', () => {
     expect(deploy).toContain("description: 'Reviewed release branch, tag, or commit'");
     expect(deploy).toContain("default: 'main'");
     expect(deploy.match(/ref: \$\{\{ inputs\.ref \}\}/g)).toHaveLength(1);
-    expect(deploy.match(/ref: \$\{\{ needs\.prepare-media\.outputs\.ref \|\| inputs\.ref \}\}/g)).toHaveLength(2);
+    expect(deploy.match(/ref: \$\{\{ needs\.prepare-media\.outputs\.ref \|\| inputs\.ref \}\}/g)).toHaveLength(1);
+    expect(deploy).toContain("github.ref == 'refs/heads/main'");
+    expect(deploy).toContain('git merge-base --is-ancestor HEAD origin/main');
+    expect(deploy).toContain('commit: ${{ steps.source.outputs.commit }}');
+    expect(deployJob).toContain('ref: ${{ needs.build.outputs.commit }}');
+    expect(readWorkflow('merge-smoke.yml')).toContain('wrangler deploy --dry-run --env=""');
     expect(deploy).toContain("needs.prepare-media.result == 'success' || needs.prepare-media.result == 'skipped'");
     expect(deploy).toContain("needs.build.result == 'success'");
     expect(deploy).toContain('node ./scripts/optimize-media.mjs --write --publish');
