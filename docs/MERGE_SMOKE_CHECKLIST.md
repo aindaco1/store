@@ -6,7 +6,7 @@ This checklist owns acceptance and sign-off. [Testing](TESTING.md) owns the comm
 
 ## Environment
 
-Use the [local Podman stack](CONTRIBUTING.md#local-setup) as the production-like rehearsal environment. Store also has an isolated Stripe test Worker for provider-originated webhook evidence; its scope and explicit invocation are documented in [Testing](TESTING.md#release-smoke). It is not a complete storefront staging environment.
+Use the [local Podman stack](CONTRIBUTING.md#local-setup) as the production-like rehearsal environment. Use the [local Stripe listener](PAYMENT_PROCESSOR.md#stripe-webhooks) for provider-originated events.
 
 Prefer local signed-webhook evidence for the release gate. Verify production provider state through read-only probes and the **Release Provider Evidence** workflow. Do not point release smoke at production checkout domains.
 
@@ -143,7 +143,7 @@ Provider and runtime checks:
 - [ ] Worker secrets are set in Cloudflare, not in Git, including Stripe, Resend, admin session/login, checkout intent, magic link, download/order lookup, Turnstile, and USPS secrets as applicable.
 - [ ] Production runtime config uses `SITE_BASE=https://shop.dustwave.xyz`, `WORKER_BASE=https://checkout.dustwave.xyz`, `CORS_ALLOWED_ORIGIN=https://shop.dustwave.xyz`, `TAX_PROVIDER=nm_grt`, `SHIPPING_ORIGIN_ZIP=87120`, `SHIPPING_ORIGIN_COUNTRY=US`, and `USPS_ENABLED=true` unless intentionally changed.
 - [ ] Stripe production webhook endpoint targets `https://checkout.dustwave.xyz/webhooks/stripe` and subscribes to `payment_intent.succeeded`, `payment_intent.payment_failed`, and `payment_intent.canceled`.
-- [ ] For a hosted staging test only, run the provider check with `STRIPE_TEST_WEBHOOK_BASE=https://store-worker-staging.jogo.workers.dev` to verify its test-mode subscription.
+- [ ] Verify test webhook settlement locally with outbound email disabled.
 - [ ] Resend sender domains and `ORDERS_EMAIL_FROM` / `UPDATES_EMAIL_FROM` are verified.
 - [ ] Resend delivery webhook targets `https://checkout.dustwave.xyz/webhooks/resend`, subscribes to delivered/bounced/complained/failed/suppressed events, and its signing secret is stored as `RESEND_WEBHOOK_SECRET`.
 - [ ] `EMAIL_OUTBOX_ENABLED=true` and `PAYMENT_RECONCILIATION_ENABLED=true` are present in the deployed production binding summary; the admin readiness checks report their dependencies as ready.

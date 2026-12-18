@@ -178,18 +178,7 @@ Production endpoint:
 https://checkout.dustwave.xyz/webhooks/stripe
 ```
 
-Optional hosted test endpoint (currently disabled):
-
-```text
-https://store-worker-staging.jogo.workers.dev/webhooks/stripe
-```
-
-The test endpoint targets the isolated `store-worker-staging` Cloudflare
-environment. It has separate KV and R2 resources, no custom production route,
-no cron, test-only Stripe credentials, disabled reconciliation and USPS calls,
-and rendered-email dry runs instead of Resend delivery. Do not point a Stripe
-test endpoint at `checkout.dustwave.xyz` or reuse its signing secret in live
-mode.
+Keep test events on the local listener. Never point a test endpoint at the production Worker or reuse its live signing secret.
 
 Required events:
 
@@ -197,25 +186,7 @@ Required events:
 - `payment_intent.payment_failed`
 - `payment_intent.canceled`
 
-Copy each endpoint signing secret into the matching Worker secret:
-
-- `STRIPE_WEBHOOK_SECRET`
-- `STRIPE_WEBHOOK_SECRET_LIVE`
-- `STRIPE_WEBHOOK_SECRET_TEST`
-
-For the persistent test endpoint, write `STRIPE_SECRET_KEY_TEST`,
-`STRIPE_PUBLISHABLE_KEY_TEST`, and `STRIPE_WEBHOOK_SECRET_TEST` to the staging
-environment only:
-
-```bash
-cd worker
-npx wrangler secret put STRIPE_SECRET_KEY_TEST --env staging
-npx wrangler secret put STRIPE_PUBLISHABLE_KEY_TEST --env staging
-npx wrangler secret put STRIPE_WEBHOOK_SECRET_TEST --env staging
-```
-
-Use unique staging-only signing secrets for checkout/order access. Never copy
-production admin, Resend, USPS, Turnstile, or GitHub credentials into staging.
+Use `STRIPE_WEBHOOK_SECRET_LIVE` or `STRIPE_WEBHOOK_SECRET` for the live endpoint. Keep the listener secret and Stripe test keys in the ignored local environment.
 
 For local work, prefer:
 
@@ -527,7 +498,6 @@ After checkout, fulfillment, or payment changes:
 - Confirm `STORE_STATE`, `RATELIMIT`, `STORE_DOWNLOADS`, and `STORE_INVENTORY_COORDINATOR` point at the intended environment.
 - Confirm Stripe publishable/secret keys match the selected app mode.
 - Confirm the Stripe webhook endpoint targets `https://checkout.dustwave.xyz/webhooks/stripe` in production.
-- For an intentional hosted staging test, set `STRIPE_TEST_WEBHOOK_BASE=https://store-worker-staging.jogo.workers.dev` when running `npm run release:providers`.
 - Confirm the webhook subscribes to `payment_intent.succeeded`, `payment_intent.payment_failed`, and `payment_intent.canceled`.
 - Review webhook observability.
 - Export Store reconciliation CSV from **Settings -> Store readiness**.

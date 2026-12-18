@@ -405,12 +405,7 @@ Use `npm run backup:snapshot` for an operator-owned snapshot outside the reposit
 5. The workflow audits deployed `robots.txt`, `sitemap.xml`, `sitemap.txt`, ordinary/Google Inspection responses, and every submitted public URL with bounded propagation retries.
 6. Verify Stripe webhooks, Resend senders, USPS/tax config, `STORE_DOWNLOADS`, admin magic links, cron heartbeat, and readiness checks.
 
-Local Stripe test delivery uses the CLI listener. The separately deployed
-`store-worker-staging` retains its isolated storage with its public `workers.dev`
-address and preview URLs disabled. It has no custom route or scheduler and disables
-production email, shipping, reconciliation, analytics, and repository-write
-side effects. Staging deployment is independent of the production deployment
-workflow and must always use `npx wrangler deploy --env staging`.
+Merge Smoke dry-runs the production Worker. The production build checks the reviewed commit belongs to main and passes its exact SHA to the Worker deployment. For rollback, select the previous known-good commit on main. Use the [local Stripe listener](PAYMENT_PROCESSOR.md#stripe-webhooks) for tests.
 
 Before production deploys that touch Worker bindings or runtime config:
 
@@ -460,7 +455,7 @@ Keep these checks current in production and rerun them after checkout, fulfillme
 External provider checks:
 
 - Stripe production publishable/secret keys are configured and the production webhook endpoint is `https://checkout.dustwave.xyz/webhooks/stripe`.
-- For hosted Stripe tests, scope the test webhook signing secret to `store-worker-staging` and set `STRIPE_TEST_WEBHOOK_BASE=https://store-worker-staging.jogo.workers.dev` for the provider check.
+- Keep test credentials and the Stripe listener signing secret local.
 - Stripe webhook events include `payment_intent.succeeded`, `payment_intent.payment_failed`, and `payment_intent.canceled`.
 - Resend sender domains and sender identities are verified for `ORDERS_EMAIL_FROM` and `UPDATES_EMAIL_FROM`.
 - USPS live credentials are configured and the flat-rate fallback remains available if USPS is unavailable.

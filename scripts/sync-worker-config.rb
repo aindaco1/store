@@ -567,7 +567,12 @@ end
 
 base_config = load_yaml(BASE_CONFIG_PATH)
 local_config = load_yaml(LOCAL_CONFIG_PATH)
+# A clean checkout must never inherit production origins for local checkout.
 dev_config = deep_merge(base_config, local_config)
+dev_config['platform'] = dev_config.fetch('platform', {}).merge(
+  'site_url' => local_config.dig('platform', 'site_url') || local_config['url'] || 'http://127.0.0.1:4002',
+  'worker_url' => local_config.dig('platform', 'worker_url') || 'http://127.0.0.1:8989'
+)
 
 content = File.read(WRANGLER_PATH)
 existing_top = parse_simple_assignments(content)
