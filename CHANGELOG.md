@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Visitors can share the storefront and individual public products in English or Spanish. The responsive bar uses the canonical page URL and leaves shopping and checkout state private.
+
 ## v1.4.0 - 2026-12-06
 
 ### Dashboard and reporting

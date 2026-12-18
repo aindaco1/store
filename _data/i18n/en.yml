@@ -324,6 +324,16 @@ misc:
   skip_to_main: Skip to main content
   video_not_supported: Your browser does not support the video tag.
 storefront:
+  share:
+    share: "Share"
+    shareOn: "Share on %{network}"
+    shareByEmail: "Share by email"
+    copyLink: "Copy link"
+    copied: "Link copied"
+    manual: "Copy this link"
+    instanceLabel: "Mastodon server"
+    invalidInstance: "Enter a server name such as mastodon.social."
+    cancel: "Cancel"
   pay_what_you_want: "Pay what you want"
   suggested_amounts: "Suggested amounts"
   your_amount: "Your amount (USD)"

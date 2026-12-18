@@ -4,9 +4,9 @@ import { describe, expect, it } from 'vitest';
 
 const repositoryRoot = process.cwd();
 const platformRoot = `${repositoryRoot}/shared/dust-wave-platform`;
-const expectedCommit = '0a48281d6ab7ae69aa2335ed2887808b4a3c7675';
+const expectedCommit = '61bc3fee057f7cba0740e32590634dc85958fa3b';
 const packages = {
-  "admin-shell": "0.23.0",
+  "admin-shell": "0.24.0",
   "build-core": "0.3.0",
   "coupon-core": "0.1.0",
   "design-core": "0.3.1",
@@ -17,7 +17,7 @@ const packages = {
   "product-video-core": "0.1.0",
   "release-core": "0.7.2",
   "shipping-core": "0.2.1",
-  "site-shell": "0.6.1",
+  "site-shell": "0.8.0",
   "tax-core": "0.4.1",
   "test-core": "0.9.0",
   "timed-text": "0.11.2",
@@ -31,13 +31,17 @@ function readJson(relativePath: string) {
 describe('shared platform pin', () => {
   it('uses the reviewed immutable checkout, gitlink, remote and package versions', () => {
     assertConsumerPin({ root: repositoryRoot, expectedCommit, packages });
-    expect(readJson('shared/dust-wave-platform/package.json').version).toBe('0.71.0');
+    expect(readJson('shared/dust-wave-platform/package.json').version).toBe('0.74.0');
     expect(readFileSync('.gitmodules', 'utf8')).not.toMatch(/^\s*branch\s*=/m);
   });
 
   it('retains every shared browser and Worker source consumed by Store', () => {
     const consumedPaths = [
       'packages/coupon-core/src/index.js',
+      'packages/site-shell/src/share-bar-browser.js',
+      'packages/site-shell/src/share-bar.css',
+      'packages/site-shell/src/share-icons.svg',
+      'packages/site-shell/src/share-links-browser.js',
       'packages/site-shell/src/checkout-utils-browser.js',
       'packages/site-shell/src/checkout-utils.js',
       'packages/tax-core/src/address-consistency.js',

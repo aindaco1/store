@@ -324,6 +324,16 @@ misc:
   skip_to_main: Saltar al contenido principal
   video_not_supported: Tu navegador no es compatible con la etiqueta de video.
 storefront:
+  share:
+    share: "Compartir"
+    shareOn: "Compartir en %{network}"
+    shareByEmail: "Compartir por correo"
+    copyLink: "Copiar enlace"
+    copied: "Enlace copiado"
+    manual: "Copia este enlace"
+    instanceLabel: "Servidor de Mastodon"
+    invalidInstance: "Escribe el nombre del servidor, por ejemplo mastodon.social."
+    cancel: "Cancelar"
   pay_what_you_want: "Paga lo que quieras"
   suggested_amounts: "Montos sugeridos"
   your_amount: "Tu aporte (USD)"

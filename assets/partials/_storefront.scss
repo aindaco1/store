@@ -794,3 +794,11 @@
 }
 
 .store-product-card__amount-input { min-height: 44px; }
+
+.store-share {
+  border-top: 1px solid var(--color-border);
+  padding-top: 12px;
+
+  [data-native] { font-size: .9rem; font-weight: 700; }
+  :is(button, a):hover { background: var(--color-surface-subtle); }
+}
