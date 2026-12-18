@@ -796,19 +796,9 @@
 .store-product-card__amount-input { min-height: 44px; }
 
 .store-share {
-  --share-surface: var(--color-surface-base);
-  --share-ink: var(--color-text-strong);
   border-top: 1px solid var(--color-border);
   padding-top: 12px;
-  color: var(--color-text-strong);
 
   [data-native] { font-size: .9rem; font-weight: 700; }
-  .dw-share-bar > :is(button, a) {
-    border-radius: 8px;
-    &:hover, &:focus-visible { background: var(--color-surface-subtle); color: inherit; }
-  }
-  .dw-share-picker, .dw-share-picker :is(button, input) { border-radius: 8px; }
-  .dw-share-picker [type="submit"] { color: var(--color-surface-base); background: var(--color-text-strong); }
+  :is(button, a):hover { background: var(--color-surface-subtle); }
 }
-
-.storefront > .store-share { margin-top: 32px; }
