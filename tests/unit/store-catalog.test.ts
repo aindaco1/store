@@ -229,15 +229,13 @@ describe('Store catalog snapshot and validation', () => {
   });
 
   it('keeps free RSVP items on the same canonical validation path without shipping or payment', () => {
-    const result = validateStoreOrderDraft({
-      items: [
-        {
-          id: 'rsvp-1',
-          price: 0,
-          quantity: 1
-        }
-      ]
-    });
+    const draft = { items: [{ id: 'rsvp-1', price: 0, quantity: 1 }] };
+    const registration = findStoreProduct('rsvp-1', STORE_CATALOG_SNAPSHOT)?.event_details?.registration;
+    const closing = Date.parse(registration.closes_at);
+    const result = validateStoreOrderDraft(draft, { nowMs: closing - 1 });
+    const closed = validateStoreOrderDraft(draft, { nowMs: closing });
+    expect(closed.valid).toBe(false);
+    expect(closed.errors).toContainEqual(expect.objectContaining({ code: 'registration_closed' }));
 
     expect(result.valid).toBe(true);
     expect(result.items[0]).toEqual(
