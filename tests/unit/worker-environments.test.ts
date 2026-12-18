@@ -17,6 +17,8 @@ describe('Store Worker environments', () => {
       PAYMENT_RECONCILIATION_ENABLED: 'false'
     });
     for (const key of ['SITE_BASE', 'WORKER_BASE']) {
+      expect(config.env.dev.vars[key]).not.toBe(config.vars[key]);
+      expect(config.env.dev.vars['CANONICAL_' + key]).toBe(config.vars[key]);
       expect(['127.0.0.1', 'localhost', '[::1]']).toContain(new URL(config.env.dev.vars[key]).hostname);
     }
     for (const vars of [config.vars, config.env.dev.vars]) {
