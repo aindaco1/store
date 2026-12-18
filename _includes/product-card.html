@@ -399,5 +399,9 @@
         </button>
       </div>
     </div>
+    {% if include.share %}
+      {%- capture public_product -%}{% include storefront-product-visible.html product=product %}{%- endcapture -%}
+      {% if public_product == "true" and page.indexable != false %}{% include store-share.html %}{% endif %}
+    {% endif %}
   </div>
 </article>
