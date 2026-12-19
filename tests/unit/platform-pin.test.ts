@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 const repositoryRoot = process.cwd();
 const platformRoot = `${repositoryRoot}/shared/dust-wave-platform`;
-const expectedCommit = 'abdff82bf5fea872cd8e249a5ca01e8e12b6cc56';
+const expectedCommit = '5009d9deea1d9d3a958d00e6ccbc2786f9fdd2e1';
 const packages = {
   "admin-shell": "0.24.0",
   "build-core": "0.3.0",
@@ -17,7 +17,7 @@ const packages = {
   "product-video-core": "0.1.0",
   "release-core": "0.7.2",
   "shipping-core": "0.2.1",
-  "site-shell": "0.10.1",
+  "site-shell": "0.11.0",
   "tax-core": "0.4.1",
   "test-core": "0.9.0",
   "timed-text": "0.11.2",
@@ -31,7 +31,7 @@ function readJson(relativePath: string) {
 describe('shared platform pin', () => {
   it('uses the reviewed immutable checkout, gitlink, remote and package versions', () => {
     assertConsumerPin({ root: repositoryRoot, expectedCommit, packages });
-    expect(readJson('shared/dust-wave-platform/package.json').version).toBe('0.76.1');
+    expect(readJson('shared/dust-wave-platform/package.json').version).toBe('0.77.0');
     expect(readFileSync('.gitmodules', 'utf8')).not.toMatch(/^\s*branch\s*=/m);
   });
 

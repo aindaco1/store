@@ -796,9 +796,14 @@
 .store-product-card__amount-input { min-height: 44px; }
 
 .store-share {
+  --share-surface: #f7f7f4;
+  --share-ink: #252930;
+  --share-display: gambado-sans, Inter, sans-serif;
+  --share-radius: 999px;
+  --share-corner: 1rem;
   border-top: 1px solid var(--color-border);
   padding-top: 12px;
 
   [data-native] { font-size: .9rem; font-weight: 700; }
-  :is(button, a):hover { background: var(--color-surface-subtle); }
+  .dw-share-bar > :is(button, a):hover { background: var(--color-surface-subtle); }
 }
