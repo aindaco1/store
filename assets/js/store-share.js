@@ -5,7 +5,7 @@
   const title = document.querySelector('meta[property="og:title"]')?.content;
   if (!host || !url || !title || window.top !== window) return;
   window.DustWaveShareBar?.mount(host, { title, url }, {
-    icons: host.dataset.icons,
+    image: { brand: 'Dust Wave Store', background: '#101010', ink: '#ffffff' }, icons: host.dataset.icons,
     labels: JSON.parse(host.dataset.labels)
   });
 })();

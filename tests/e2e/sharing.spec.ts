@@ -16,7 +16,7 @@ test('sharing uses the localized public page, never checkout or visitor state', 
         const r = n.getBoundingClientRect();
         return r.width >= 44 && r.height >= 44 && r.left >= 0 && r.right <= innerWidth;
       }));
-      expect(sizes).toEqual(Array(10).fill(true));
+      expect(sizes).toEqual(Array(11).fill(true));
     }
     const mail = new URL((await bar.locator('a[data-network=email]').getAttribute('href'))!);
     expect(mail.searchParams.get('body')).toBe(title + ' ' + url);
