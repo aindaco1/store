@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   applyAdminStoreProductPatchToMarkdown,
@@ -44,6 +44,11 @@ function registrationFields() {
 }
 
 describe('admin RSVP product publishing', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-08-10T12:00:00Z') });
+  });
+  afterEach(() => { vi.useRealTimers(); });
+
   it('serializes versioned registration settings into the existing event_details block', () => {
     const normalized = normalizeAdminStoreProductPublishBody({
       intent: 'publish',
