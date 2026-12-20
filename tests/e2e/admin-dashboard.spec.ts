@@ -3266,7 +3266,14 @@ test.describe('Admin Dashboard', () => {
     await expect(productEditor.getByRole('button', { name: 'About Name' })).toHaveCount(0);
     await expect(productEditor.locator('[data-store-product-readonly-field="sku"]')).toHaveValue('poster-1');
     await expect(productEditor.locator('[data-store-product-readonly-field="sku"]')).toHaveAttribute('readonly', '');
-    await expect(productEditor.getByRole('button', { name: 'About SKU' })).toBeVisible();
+    const skuHelp = productEditor.getByRole('button', { name: 'About SKU' });
+    await skuHelp.focus();
+    const skuTip = productEditor.getByRole('tooltip');
+    await expect(skuTip).toBeVisible();
+    await expect(productEditor.locator('[data-store-product-readonly-field="sku"]')).toHaveAttribute('aria-describedby', (await skuTip.getAttribute('id'))!);
+    await skuHelp.press('Escape');
+    await expect(skuTip).toBeHidden();
+    await expect(skuHelp).toBeFocused();
     expect(await productEditor.evaluate((editor) => {
       const sku = editor.querySelector('[data-store-product-field-wrapper="sku"]');
       const shipping = editor.querySelector('[data-store-product-field-wrapper="shippingPreset"]');

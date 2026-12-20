@@ -655,6 +655,7 @@ $admin-section-gap: clamp(16px, 2vw, 24px);
 }
 
 .admin-settings__help-tooltip.is-visible {
+  pointer-events: auto;
   display: block;
   max-height: calc(100vh - 32px);
   opacity: 1;

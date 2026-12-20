@@ -382,6 +382,8 @@ Primary write targets:
 
 ## Accessibility And Responsiveness
 
+Hover over an info button or focus it with the keyboard to read field help. Tap or click to keep it open. Press Escape, tap again, or click outside to dismiss it.
+
 The dashboard uses native tab roles, keyboard tab navigation, mobile tab selects, status regions, and labeled responsive table rows.
 
 Responsive behavior currently covered by E2E tests:

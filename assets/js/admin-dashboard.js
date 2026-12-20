@@ -10,6 +10,7 @@
     formatStoreCouponDiscount, formatStoreCouponScope, createStoreCouponInputField,
     createStoreCouponSelect, createStoreCouponDraft, renderStoreCouponActions
   } = window.createStoreAdminFields({ mediaPreviewUrl, productField, createStoreProductFieldLabel, createStoreCouponFieldLabel });
+  var createFieldHelp = window.DustWaveAdminShellFieldHelp.mount(document);
   var sharedBlockEditor = window.DustWaveAdminShellBlockEditor;
   var storeDescriptionModel = sharedBlockEditor.createBlockModel({
     invalidJson: 'empty', clearDecorativeAlt: true,
@@ -1366,154 +1367,6 @@
     });
   }
 
-  function safeHelpId(prefix, value) {
-    var slug = String(value || '')
-      .toLowerCase()
-      .replace(/[^a-z0-9_-]+/g, '-')
-      .replace(/^-+|-+$/g, '');
-    return String(prefix || 'admin-setting-help') + '-' + (slug || 'field') + '-' + String(++adminFieldIdCounter);
-  }
-
-  function appendBreakableTooltipText(node, text) {
-    var buffer = '';
-    String(text || '').split('').forEach(function(character) {
-      buffer += character;
-      if (character === '/') {
-        node.appendChild(document.createTextNode(buffer));
-        node.appendChild(document.createElement('wbr'));
-        buffer = '';
-      }
-    });
-    if (buffer) node.appendChild(document.createTextNode(buffer));
-  }
-
-  function createHelpIcon() {
-    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', '0 0 24 24');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.setAttribute('focusable', 'false');
-    svg.classList.add('admin-settings__help-icon');
-    ['M12 16v-4', 'M12 8h.01', 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z'].forEach(function(pathData) {
-      var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      path.setAttribute('d', pathData);
-      svg.appendChild(path);
-    });
-    return svg;
-  }
-
-  function clampHelpPosition(value, min, max) {
-    if (max < min) return min;
-    return Math.min(Math.max(value, min), max);
-  }
-
-  function resetHelpTooltipPosition(tooltip) {
-    [
-      'bottom',
-      'left',
-      'maxHeight',
-      'maxWidth',
-      'overflowY',
-      'position',
-      'right',
-      'top',
-      'transform',
-      'visibility',
-      'width',
-      'zIndex'
-    ].forEach(function(property) {
-      tooltip.style[property] = '';
-    });
-  }
-
-  function positionHelpTooltip(wrapper, button, tooltip) {
-    if (!wrapper || !button || !tooltip) return;
-    var viewportWidth = window.innerWidth || document.documentElement.clientWidth || 0;
-    var viewportHeight = window.innerHeight || document.documentElement.clientHeight || 0;
-    var margin = 16;
-    var gap = 8;
-    var buttonRect = button.getBoundingClientRect();
-    tooltip.style.position = 'fixed';
-    tooltip.style.transform = 'none';
-    tooltip.style.visibility = 'hidden';
-    tooltip.style.zIndex = '1000';
-    tooltip.style.maxHeight = Math.max(120, viewportHeight - margin * 2) + 'px';
-    tooltip.style.overflowY = 'auto';
-
-    if (viewportWidth <= 900) {
-      tooltip.style.left = margin + 'px';
-      tooltip.style.right = margin + 'px';
-      tooltip.style.top = 'auto';
-      tooltip.style.bottom = margin + 'px';
-      tooltip.style.width = 'auto';
-      tooltip.style.maxWidth = 'none';
-      tooltip.style.visibility = '';
-      return;
-    }
-
-    tooltip.style.left = '0px';
-    tooltip.style.right = 'auto';
-    tooltip.style.top = '0px';
-    tooltip.style.bottom = 'auto';
-    tooltip.style.width = 'max-content';
-    tooltip.style.maxWidth = Math.min(352, Math.max(160, viewportWidth - margin * 2)) + 'px';
-
-    var tooltipRect = tooltip.getBoundingClientRect();
-    var tooltipWidth = tooltipRect.width;
-    var tooltipHeight = tooltipRect.height;
-    var left = buttonRect.left + buttonRect.width / 2 - tooltipWidth / 2;
-    if (wrapper.classList.contains('admin-settings__help--edge-start')) {
-      left = buttonRect.left;
-    } else if (wrapper.classList.contains('admin-settings__help--edge-end')) {
-      left = buttonRect.right - tooltipWidth;
-    }
-    var top = buttonRect.bottom + gap;
-    if (top + tooltipHeight > viewportHeight - margin) {
-      top = buttonRect.top - tooltipHeight - gap;
-    }
-    tooltip.style.left = clampHelpPosition(left, margin, viewportWidth - tooltipWidth - margin) + 'px';
-    tooltip.style.top = clampHelpPosition(top, margin, viewportHeight - tooltipHeight - margin) + 'px';
-    tooltip.style.visibility = '';
-  }
-
-  function wireHelpTooltip(wrapper, button, tooltip) {
-    if (!wrapper || !button || !tooltip) return;
-    var active = false;
-    var reposition = function() {
-      if (active) positionHelpTooltip(wrapper, button, tooltip);
-    };
-    var show = function() {
-      active = true;
-      wrapper.classList.remove('is-dismissed');
-      tooltip.classList.add('is-visible');
-      positionHelpTooltip(wrapper, button, tooltip);
-      window.addEventListener('resize', reposition);
-      window.addEventListener('scroll', reposition, true);
-    };
-    var hide = function() {
-      active = false;
-      tooltip.classList.remove('is-visible');
-      resetHelpTooltipPosition(tooltip);
-      window.removeEventListener('resize', reposition);
-      window.removeEventListener('scroll', reposition, true);
-    };
-    var scheduleHide = function() {
-      window.setTimeout(function() {
-        if (!wrapper.matches(':hover') && !wrapper.contains(document.activeElement)) hide();
-      }, 0);
-    };
-    wrapper.addEventListener('mouseenter', show);
-    wrapper.addEventListener('mouseleave', scheduleHide);
-    wrapper.addEventListener('focusin', show);
-    wrapper.addEventListener('focusout', scheduleHide);
-    button.addEventListener('keydown', function(event) {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        hide();
-        wrapper.classList.add('is-dismissed');
-      }
-    });
-  }
-
   function normalizedHeadingKey(label) {
     return String(label || '')
       .trim()
@@ -1527,31 +1380,11 @@
     return headingHelpText[normalizedHeadingKey(label)] || '';
   }
 
-  function createHelp(row, describedElement, options) {
-    var text = String(row.help || '').trim();
-    if (!text) return null;
-    var opts = options || {};
-    var id = safeHelpId('admin-setting-help', row.path || row.label || 'setting');
-    var wrapper = createElement('span', 'admin-settings__help');
-    if (opts.className) {
-      String(opts.className).split(/\s+/).filter(Boolean).forEach(function(className) {
-        wrapper.classList.add(className);
-      });
-    }
-    var button = createElement('button', 'admin-settings__help-button');
-    var help = createElement('span', 'admin-settings__help-tooltip');
-    button.type = 'button';
-    button.setAttribute('aria-label', localizedAdminText('about') + ' ' + (row.label || 'setting'));
-    button.setAttribute('aria-describedby', id);
-    button.appendChild(createHelpIcon());
-    help.id = id;
-    help.setAttribute('role', 'tooltip');
-    appendBreakableTooltipText(help, text);
-    if (describedElement) describedElement.setAttribute('aria-describedby', id);
-    wrapper.appendChild(button);
-    wrapper.appendChild(help);
-    wireHelpTooltip(wrapper, button, help);
-    return wrapper;
+  function createHelp(row, control, options) {
+    return createFieldHelp({
+      label: localizedAdminText('about') + ' ' + (row.label || 'setting'),
+      text: row.help, control, className: options?.className
+    });
   }
 
 	  function settingFieldHelp(row) {
