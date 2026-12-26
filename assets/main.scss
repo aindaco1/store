@@ -43,4 +43,7 @@ $dustwave-brand-title-xsm-max-width: 12ch;
 @import "partials/accessibility";
 @import "partials/cart-ui";
 
-// Import partials - overrides
+// Both storefront and dashboard load this stylesheet.
+select {
+  @include select-caret;
+}

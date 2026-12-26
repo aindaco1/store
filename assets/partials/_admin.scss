@@ -759,7 +759,6 @@ select.admin-settings__input,
 .admin-mobile-tab-select select,
 .admin-content-block__select,
 .admin-store-products__description-format {
-  @include select-caret;
   background-color: $surface--base;
 }
 

@@ -520,10 +520,6 @@ body.store-cart-open {
   line-height: 1.4;
 }
 
-.store-first-party-cart__input--select {
-  @include select-caret;
-}
-
 .store-first-party-cart__input--summary-select {
   min-height: 44px;
   padding-top: 11px;

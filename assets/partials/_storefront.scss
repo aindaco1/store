@@ -395,7 +395,6 @@
 
 .store-product-card__select,
 .store-product-card__select:focus {
-  @include select-caret;
   font-size: 0.82rem;
 }
 
