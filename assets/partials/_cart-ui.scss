@@ -520,19 +520,6 @@ body.store-cart-open {
   line-height: 1.4;
 }
 
-.store-first-party-cart__input--select {
-  appearance: none;
-  padding-right: 40px;
-  background-image:
-    linear-gradient(45deg, transparent 50%, $color--secondary 50%),
-    linear-gradient(135deg, $color--secondary 50%, transparent 50%);
-  background-position:
-    calc(100% - 19px) calc(50% - 2px),
-    calc(100% - 13px) calc(50% - 2px);
-  background-size: 6px 6px, 6px 6px;
-  background-repeat: no-repeat;
-}
-
 .store-first-party-cart__input--summary-select {
   min-height: 44px;
   padding-top: 11px;

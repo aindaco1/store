@@ -263,6 +263,7 @@ test.describe('Store Public Page Controls', () => {
         await expect(select).toHaveCSS('background-image', /linear-gradient/);
         await select.focus();
         await expect(select).toHaveCSS('background-image', /linear-gradient/);
+        await expect(select).toHaveCSS('background-position-x', /14px/);
         await select.selectOption('shout-out');
         await select.press('Tab');
         await expect(select).toHaveValue('shout-out');

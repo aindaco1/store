@@ -40,6 +40,7 @@ exclude:
   - Containerfile.playwright.dev
   - shared/dust-wave-jekyll-template
   - shared/dust-wave-platform/examples
+  - shared/dust-wave-platform/drift
   - shared/dust-wave-platform/packages/tax-core/data
   - shared/dust-wave-platform/packages/tax-core/bin
 platform:
