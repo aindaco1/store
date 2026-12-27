@@ -30,7 +30,7 @@ describe('open US tax snapshots', () => {
     expect(result?.components.map((item) => item.rate)).toEqual([40000, 3750, 45000]);
   });
 
-  it.each([['33101', 70000], ['60601', 102500], ['75201', 82500], ['90210', 105000]])(
+  it.each([['33101', 70000], ['60601', 102500], ['75201', 82500], ['90210', 102500]])(
     'includes available local components for %s', (zip, rate) => {
       expect(resolveOpenUsTax(zip, { now })?.ratePartsPerMillion).toBe(rate);
     });
@@ -43,8 +43,8 @@ describe('open US tax snapshots', () => {
 
   it('expires against the source timestamp, not the date we downloaded it', () => {
     const updated = Date.parse(bundled.sourceUpdatedAt);
-    expect(resolveOpenUsTax('10467', { now: updated - 1 })).toBeNull();
-    expect(resolveOpenUsTax('10467', { now: updated + 90 * 86400000 })).toBeNull();
+    expect(resolveOpenUsTax('10467', { data: bundled, stateData: null, now: updated - 1 })).toBeNull();
+    expect(resolveOpenUsTax('10467', { data: bundled, stateData: null, now: updated + 90 * 86400000 })).toBeNull();
   });
 
   it('imports data without executing SQL and preserves exact fractional rates', async () => {

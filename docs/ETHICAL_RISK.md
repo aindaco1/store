@@ -169,7 +169,7 @@ Address edits can hide corrections, submit incomplete values, or retain a tax qu
 
 The owner selected subscription-free public data and continued checkout with a
 labeled offline estimate when local coverage cannot be resolved. The bundled
-OpenSalesTax subset adds local components without disclosing customer addresses
+Platform ZIP lookup adds local rates without disclosing customer addresses
 to a new service. Ambiguous, missing, or expired coverage keeps the existing
 regional fallback and explicitly says local taxes may be missing, including at
 zero. ZIP-based local quotes also disclose that they are estimates. This policy
