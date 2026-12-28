@@ -155,12 +155,12 @@ describe('tax engine scaffold', () => {
     expect(fetchMock).not.toHaveBeenCalled();
     expect(quote).toMatchObject({
       provider: 'open_us',
-      source: 'opensalestax_zip_snapshot',
-      effectiveRate: 0.105,
+      source: 'state_agency_zip_snapshot',
+      effectiveRate: 0.1025,
       taxableSubtotalCents: 2500,
       taxableShippingCents: 0,
       shippingTaxed: false,
-      taxCents: 263,
+      taxCents: 256,
       shippingCents: 955,
       destination: {
         country: 'US',
@@ -193,7 +193,7 @@ describe('tax engine scaffold', () => {
       subtotalCents: 2000, destination: { country: 'US', postalCode: '80205', state: 'CO' }
     });
     expect(uncovered).toMatchObject({ provider: 'offline_rules', estimated: true, coverage: 'state_only', destination: { state: 'CO' } });
-    vi.mocked(Date.now).mockReturnValue(Date.parse('2027-01-01T12:00:00Z'));
+    vi.mocked(Date.now).mockReturnValue(Date.parse('2026-11-19T19:16:26Z') + 90 * 86400000);
     const stale = await quoteTax({ TAX_PROVIDER: 'nm_grt' }, {
       subtotalCents: 2000, destination: { country: 'US', postalCode: '10467', state: 'NY' }
     });
@@ -367,5 +367,27 @@ describe('tax engine scaffold', () => {
       valid: false,
       error: 'Billing postal code is invalid'
     });
+  });
+});
+
+describe('reviewed Platform state editions', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('quotes the pinned state rate offline and falls back when that state expires', async () => {
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-27T12:00Z'));
+    const env = { TAX_PROVIDER: 'nm_grt', TAX_ORIGIN_COUNTRY: 'US' };
+    const input = { subtotalCents: 10000, destination: { country: 'US', state: 'IL', postalCode: '60601' } };
+    const quote = await quoteTax(env, input);
+    expect(quote).toMatchObject({
+      provider: 'open_us', source: 'state_agency_zip_snapshot', coverage: 'zip_local',
+      estimated: true, taxCents: 1050, dataVersion: expect.stringMatching(/^state-IL:[a-f0-9]{64}$/),
+      sourceUpdatedAt: '2026-11-25T16:56:40Z'
+    });
+    const florida = { ...input, destination: { country: 'US', state: 'FL', postalCode: '33101' } };
+    expect(await quoteTax(env, florida)).toMatchObject({ estimated: true, coverage: 'state_only' });
+    clock.mockReturnValue(Date.parse('2027-01-01T12:00Z'));
+    expect(await quoteTax(env, florida)).toMatchObject({ source: 'state_agency_zip_snapshot', taxCents: 700 });
+    clock.mockReturnValue(Date.parse('2027-02-24T00:00Z'));
+    expect(await quoteTax(env, input)).toMatchObject({ estimated: true, coverage: 'state_only' });
   });
 });

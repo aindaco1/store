@@ -2,30 +2,25 @@
 
 Store's `nm_grt` provider keeps its existing New Mexico address lookup and
 starter/fallback policy. For other US destinations it tries the bundled
-OpenSalesTax ZIP snapshot before the existing offline rules. `offline_rules`
+Platform ZIP snapshot before the existing offline rules. `offline_rules`
 uses the same US lookup. `flat`, paid `zip_tax`, and international rules retain
 their existing behavior. No subscription, API key, new database, or runtime
 request is needed for the bundled US data.
 
 ## Coverage and estimates
 
-The source is [OpenSalesTax](https://github.com/ejosterberg/open-sales-tax),
-Apache-2.0, which compiles public SST and state revenue data. Platform imports its
-release dump as **data only**; it never executes upstream SQL or Python. The
-derived snapshot, license, and notice live in `shared/dust-wave-platform/packages/tax-core/data/open-us-tax.*`.
-The snapshot records the release, exact download URL, SHA-256, and source asset
-timestamp. Platform's changes are a conservative ZIP subset and compact JSON
-representation; the upstream license and notice remain alongside it.
+[Platform Tax Core 0.5.0](../shared/dust-wave-platform/packages/tax-core/refresh/README.md)
+builds state editions from revenue agency tables in Arizona, California,
+Florida, Illinois, Missouri and New York and Streamlined Sales Tax files in
+Georgia and Kansas. The Apache-2.0 OpenSalesTax ZIP crosswalk, license and notice
+stay in Platform. New editions use the complete jurisdiction combination for
+each ZIP and supply a combined total or itemized rates. The Worker records
+`state_agency_zip_snapshot`, the version digest and original source timestamp.
 
-This is a general-rate lookup, not nationwide address-level accuracy. Current
-data contains 9,177 ZIP candidates; runtime date/conflict checks may reject a
-candidate (9,176 resolve on October 27, 2026). Coverage is partial, including
-NYC and available ZIPs in 23 states plus Puerto Rico; it is not a complete
-nationwide local-tax database. Every bundled US quote is labeled **Estimated tax** because ZIP
-boundaries and upstream contributor data cannot guarantee the street address's
-jurisdiction. State, county, city, and district components remain available in
-the quote breakdown. For example, the NYC general rate for `10467` is 8.875%:
-4% NY, 4.5% NYC, and 0.375% MCTD. [NYC Finance](https://www.nyc.gov/site/finance/business/business-nys-sales-tax.page)
+Local quotes are estimates. ZIP data cannot establish street-level jurisdiction.
+A quote needs an active edition less than 90 days old. Incomplete matches,
+unsupported destinations and gaps between releases use the existing regional
+estimate. The legacy source cannot gain a new date from another state's update.
 
 Store deliberately skips ZIPs with address/ZIP+4-specific boundary records,
 cross-state matches, multiple applicable cities/counties, missing or overlapping
@@ -56,31 +51,17 @@ rate alone does not establish that an NM event owes NYC tax. See
 
 ## Refresh and review
 
-Run `npm run tax:update -- --output=/absolute/candidate.json` with supported Node 24. It downloads the latest public release,
-checks GitHub's SHA-256, validates the COPY schema and rate values, and refuses
-stale sources or a coverage drop over 20%. The old snapshot remains in place
-on failure. No database server or paid endpoint is involved.
+Platform checks agency files Mondays at 09:17 UTC and on manual
+dispatch. The read-only job uploads validated changes for review. For a
+local candidate, follow the [Python setup and data review guide](../shared/dust-wave-platform/packages/tax-core/refresh/README.md),
+then run `npm run tax:update -- --output=/absolute/candidate.json`.
+The command leaves the bundled data and submodule pin untouched.
 
-For reproducible import of an already downloaded release, use:
-
-```sh
-node scripts/update-open-us-tax.mjs --dump=/absolute/source.sql.gz --manifest=/absolute/source.json --output=/absolute/candidate.json
-```
-
-The manifest supplies `release`, `sourceUrl`, `sha256`, and `sourceUpdatedAt`
-copied from the upstream release asset. Never advance the timestamp manually.
-
-The **Open tax data refresh** GitHub workflow in dust-wave-platform checks every Monday and supports
-manual runs. It uploads a candidate snapshot for review; a changed snapshot,
-invalid feed, failing regression, or stale upstream source fails the job so the
-repository's normal Actions notifications can surface it. It does not merge or
-deploy rate changes automatically. Scheduled checks begin after this workflow
-lands on the default branch.
-
-Review source/release notes, license/NOTICE changes, coverage changes, and effective dates against the
-relevant revenue authority. Update expected regression rates only after that
-review. Run the tax tests and `npm run test:premerge`, then commit the reviewed snapshot in Platform and advance Store and Pool's immutable pins independently. Deploy Store through its normal process. Roll back
-the consumer adapter and Platform pin together; if it has expired, the labeled fallback applies.
+Review dates, coverage and rate changes before releasing Platform. Advance
+each app's exact pin and version expectations, run the tax tests and
+`npm run test:premerge`, then follow its Worker release process.
+Revert the pin and expectations together for rollback. Expired data still
+uses the labeled regional fallback.
 
 ```sh
 npx vitest run tests/unit/open-us-tax.test.ts tests/unit/tax.test.ts
