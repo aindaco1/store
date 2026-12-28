@@ -154,22 +154,8 @@ jobs:
 
       - name: Deploy Worker
         working-directory: worker
-        run: |
-          set -euo pipefail
-          set --
-          # At the binding limit, replace the public variable and provision its
-          # private replacement in a single version. Normal releases inherit it.
-          if [[ -n "$INITIAL_ADMIN" ]]; then
-            umask 077
-            bootstrap="$(mktemp "$RUNNER_TEMP/store-recovery.XXXXXX.json")"
-            trap 'rm -f "$bootstrap"' EXIT
-            jq -en 'env.INITIAL_ADMIN | select(test("^[^@,\\s]+@[^@,\\s]+$")) | {ADMIN_BOOTSTRAP_EMAILS: .}' > "$bootstrap"
-            set -- --secrets-file "$bootstrap"
-          fi
-          unset INITIAL_ADMIN
-          npx wrangler deploy -c wrangler.toml --env="" "$@"
+        run: npx wrangler deploy -c wrangler.toml --env=""
         env:
-          INITIAL_ADMIN: ${{ secrets.STORE_INITIAL_ADMIN_EMAILS }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 

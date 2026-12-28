@@ -320,7 +320,9 @@ schedules or sessions. See `BACKUP_RESTORE.md` for acceptance and key recovery.
 
 Manage access through **Settings → Users**. A valid, nonempty private KV
 directory takes precedence over all fallback settings, including after a
-user is removed. A Worker with no directory can still read a legacy private
+user is removed. Sign-in, pending login links and active sessions all check
+membership against the directory they read. Allow for KV propagation.
+A Worker with no directory can still read a legacy private
 `ADMIN_USERS_JSON` binding. Otherwise it uses `ADMIN_BOOTSTRAP_EMAILS`.
 Every address on that comma-separated list gets super-admin privileges
 during bootstrap. Keep limited users in the dashboard.

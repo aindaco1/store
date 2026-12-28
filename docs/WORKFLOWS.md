@@ -421,13 +421,9 @@ orders, Stripe activity and fulfillment history intact.
 ## Deployment Workflow
 
 Provision the [private admin fallback](SECURITY.md#private-admin-recovery)
-before releasing. At the Worker variable limit, an existing installation can
-replace the old public roster and set the secret atomically. Only for that
-migration, place a single verified recovery address in the protected
-`github-pages` environment secret `STORE_INITIAL_ADMIN_EMAILS`. Deploy the
-reviewed revision, verify the new Worker binding and directory access, then
-delete that temporary GitHub secret. Normal releases inherit the Worker
-secret. Never copy a directory into workflow inputs.
+before releasing. Deployments inherit it from the Worker. The deploy job
+has no copy of the recovery address. Verify the secret name and the active
+directory privately after each change.
 
 All external Actions are pinned to full commit SHAs and updated through reviewed Dependabot pull requests. Every workflow declares explicit token permissions. The build job is read-only; only the deploy job receives Pages write and OIDC access, and the product media preparation job receives contents write access for its bounded commit, and the standalone repair workflow receives repository/pull-request write access for its bot branch and reviewable pull request.
 
