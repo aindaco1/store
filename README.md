@@ -15,6 +15,21 @@ Operators can review lifetime product sales in daily reports, compare order reve
 - [Project overview](docs/PROJECT_OVERVIEW.md): architecture, shared foundations, source layout, and catalog model.
 - [Roadmap](docs/ROADMAP.md): current capabilities and future work.
 
+## How an order moves through Store
+
+A product edit produces two outputs. Jekyll publishes the product pages and
+JSON that shoppers browse. A Ruby generator builds the catalog the Worker uses
+to check prices, options and fulfillment. A visible price change is only half
+the check. Compare the two outputs from the same revision.
+
+| Task | Start here |
+| --- | --- |
+| Trace a product from Git through checkout | [System map](docs/PROJECT_OVERVIEW.md#system-map) and [catalog checks](docs/PROJECT_OVERVIEW.md#current-catalog) |
+| Explain a held ticket or pending order | [Checkout holds](docs/CHECKOUT_HOLDS.md) and [payment settlement](docs/WORKFLOWS.md#payment-settlement) |
+| Investigate a missing download, ticket or receipt | [Order troubleshooting](docs/WORKFLOWS.md#troubleshooting-an-order) |
+| Change a shared dependency or run a focused check | [Test by change](docs/TESTING.md#choose-a-test-by-change) |
+| Check which revision reached production | [Release verification](docs/WORKFLOWS.md#verify-a-release) |
+
 ## Local Development
 
 Follow [contributor setup](docs/CONTRIBUTING.md#local-setup) to initialize the pinned submodules, install dependencies, and start the host or Podman stack. Use the [Podman guide](docs/PODMAN.md) for container setup and troubleshooting.

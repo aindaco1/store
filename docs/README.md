@@ -2,6 +2,14 @@
 
 Start with the guide for the work you are doing. The [root README](../README.md) introduces Store and identifies the current release; [AGENTS.md](../AGENTS.md) defines repository-wide operating rules.
 
+## Where to start when something breaks
+
+- **Wrong price or sold-out badge** — compare the two [catalog outputs](PROJECT_OVERVIEW.md#current-catalog) and the [inventory projection](WORKFLOWS.md#inventory-workflow).
+- **Buyer left during checkout** — follow the [hold states and recovery rules](CHECKOUT_HOLDS.md#authority-and-payment-boundaries).
+- **A charge appears without fulfillment** — start with [order troubleshooting](WORKFLOWS.md#troubleshooting-an-order). Keep order links and buyer information private.
+- **A save succeeded but the shop looks old** — trace [admin publishing](WORKFLOWS.md#admin-publishing-workflow) and [verify the release](WORKFLOWS.md#verify-a-release).
+- **A new contributor needs a first test** — use the [system map](PROJECT_OVERVIEW.md#system-map) and [focused checks](TESTING.md#choose-a-test-by-change).
+
 ## Getting Started And Architecture
 
 | Guide | Use it for |

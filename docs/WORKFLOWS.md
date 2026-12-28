@@ -51,6 +51,13 @@ Record the outcome in the PR or release evidence:
 4. The storefront renders product cards and detail pages from the Jekyll collection.
 5. The Worker validates cart payloads against the generated catalog snapshot.
 
+For a local source change, run `npm run sync:worker-config` from the root.
+It updates the Worker configuration and regenerates its catalog. Inspect
+`git diff -- worker/wrangler.toml worker/src/generated/catalog-snapshot.js`
+for accidental local overrides. Build the site using [contributor setup](CONTRIBUTING.md#local-setup)
+and compare the [same identifier and SKU](PROJECT_OVERVIEW.md#current-catalog)
+in both outputs. Edit the source and regenerate when a field is wrong.
+
 ## Cart Workflow
 
 1. Visitor picks a variant and quantity.
@@ -86,18 +93,19 @@ Record the outcome in the PR or release evidence:
    POST /api/checkout/intent
    ```
 
-4. The Worker creates an order draft at `orders:<orderToken>`.
-5. Positive-count SKUs are reserved by the SKU inventory Durable Object.
-6. If the shopper opted into checkout reminders, the Worker queues a delayed reminder record.
-7. Paid orders receive a Stripe PaymentIntent and mount on-site payment UI.
-8. Zero-total orders omit tip and payment-method controls, skip Stripe loading, and use **Complete order**. Free RSVP orders confirm immediately.
-9. Browser redirects to:
-
-   ```text
-   /order-success/?orderToken=<token>
-   ```
-
-10. `/order-success/` polls the token-scoped order summary until fulfillment is ready or payment fails.
+4. For tracked tickets the explicit Checkout action can already have established
+   a hold before the shopper supplies contact details. The [checkout coordinator](../worker/src/checkout-coordinator.js)
+   serializes the attempt and inventory updates. Adding something to the cart
+   alone does not reserve it.
+5. The Worker freezes the validated draft and, for a paid order, its Stripe
+   request. A retry reuses the attempt. If consent was given, a separate
+   checkout reminder can be queued.
+6. A paid checkout presents the Payment Element. For a zero total, **Complete
+   order** skips Stripe, commits the inventory checkpoint and persists the
+   confirmed order. The [hold contract](CHECKOUT_HOLDS.md) describes recovery
+   if persistence is interrupted.
+7. The return page at `/order-success/` reads a token-scoped summary. A successful
+   browser redirect alone grants no fulfillment. Treat the full URL as private.
 
 ## Payment Settlement
 
@@ -186,6 +194,21 @@ On failure, the Worker:
 - Current offsets are 1 week, 1 day, 6 hours, and 1 hour before the event.
 - Queue and sent records use `store-event-reminder:*`, `store-event-reminder-sent:*`, and `store-event-reminder-queue:v1`.
 - The Worker cron processes due reminders and retries failures with bounded backoff.
+
+## Troubleshooting an order
+
+Work from a redacted order reference and timestamp. Keep customer addresses,
+full order links, download signatures and provider payloads out of tickets
+and CI logs. Use the dashboard for private evidence.
+
+| Symptom | First check | Next decision |
+| --- | --- | --- |
+| Sold-out result after a positive storefront count | Compare the precise SKU, variant and [reservation state](CHECKOUT_HOLDS.md). | Give a live hold time to resolve. A cached count cannot authorize a second reservation. |
+| Payment appears successful but the page is pending | Compare the saved order with signed webhook processing and [reconciliation](PAYMENT_PROCESSOR.md). | Resolve the existing intent before any retry. Keep stock pinned while the provider outcome is uncertain. |
+| Free RSVP has no Stripe event | Check the confirmed order, reservation checkpoint and [attendee records](RSVP.md). | Follow the free-order path. A missing Stripe event is expected. |
+| Confirmed download is inaccessible | Check the product file key, entitlement and matching [R2 object](DOWNLOADS.md). | Distinguish an expired signed URL from revoked access before reissuing a link. |
+| Confirmation email is missing | Find the order first, then inspect [outbox state and suppression](EMAIL.md). | Retry only the failed delivery through the supported workflow. Never replay checkout to send mail. |
+| Tax looks like a state rate | Check destination, `coverage`, `sourceUpdatedAt` and `dataVersion` on the quote. | [Tax coverage](TAX.md) explains effective dates, ambiguous ZIPs, local limits and collection policy. Preserve the recorded order amount. |
 
 ## Inventory Workflow
 
@@ -379,6 +402,22 @@ With `EMAIL_OUTBOX_ENABLED=true`, confirmed order email and due event/abandoned-
 
 With `PAYMENT_RECONCILIATION_ENABLED=true`, scheduled work advances a daily cursor over the canonical admin order index in bounded batches and performs read-only Stripe PaymentIntent retrieval. It writes open/resolved discrepancy evidence, never scans the order namespace, and never mutates processor money. Super admins can invoke the same bounded operation through `POST /admin/store/reconciliation/run` with CSRF.
 
+## Verify a release
+
+| Evidence | What it establishes |
+| --- | --- |
+| A merge and green [Merge Smoke](../.github/workflows/merge-smoke.yml) | The reviewed change passed the pull request checks. |
+| [Release Provider Evidence](../.github/workflows/release-provider-evidence.yml) on `main` | DNS and admin response-policy checks ran against the deployed service. This job does not ship the merge. |
+| [Deploy Production](../.github/workflows/deploy.yml) | Check the requested ref, the commit actually built, the Worker deployment, both cache steps and Pages. A product publish can add a media preparation commit. |
+| Public and private follow-up | Compare the product JSON and checkout validation for the changed SKU. Inspect authenticated readiness separately. A working storefront alone says nothing about webhook or email delivery. |
+
+The build prepares the Jekyll artifact first. The deploy job checks out the
+selected revision, synchronizes the Worker configuration and catalog, deploys
+the Worker, then publishes Pages. If the job fails midway, record the last
+successful step and the revision on each service. Verify compatibility before
+retrying or selecting the previous known-good release. Code rollback leaves
+orders, Stripe activity and fulfillment history intact.
+
 ## Deployment Workflow
 
 All external Actions are pinned to full commit SHAs and updated through reviewed Dependabot pull requests. Every workflow declares explicit token permissions. The build job is read-only; only the deploy job receives Pages write and OIDC access, and the product media preparation job receives contents write access for its bounded commit, and the standalone repair workflow receives repository/pull-request write access for its bot branch and reviewable pull request.
@@ -401,7 +440,7 @@ Use `npm run backup:snapshot` for an operator-owned snapshot outside the reposit
    execution stays authorized by the `github-pages` environment while build and deploy
    use only the supplied reviewed ref. Admin product publishes additionally
    prepare media and use the resulting commit as described above.
-4. The workflow generates the catalog snapshot, builds Jekyll, minifies generated `_site` assets, deploys the Worker to Cloudflare, purges known Workers Cache entries when `WORKERS_CACHE_PURGE_SECRET` is configured, deploys the static site to GitHub Pages, optionally purges the Cloudflare zone cache, and verifies the path-scoped admin `no-transform`/`no-store` response policy without privileged credentials.
+4. The workflow builds Jekyll, minifies generated `_site` assets, synchronizes the Worker catalog, deploys the Worker to Cloudflare, purges known Workers Cache entries when `WORKERS_CACHE_PURGE_SECRET` is configured, deploys the static site to GitHub Pages, optionally purges the Cloudflare zone cache, and verifies the path-scoped admin `no-transform`/`no-store` response policy without privileged credentials.
 5. The workflow audits deployed `robots.txt`, `sitemap.xml`, `sitemap.txt`, ordinary/Google Inspection responses, and every submitted public URL with bounded propagation retries.
 6. Verify Stripe webhooks, Resend senders, USPS/tax config, `STORE_DOWNLOADS`, admin magic links, cron heartbeat, and readiness checks.
 

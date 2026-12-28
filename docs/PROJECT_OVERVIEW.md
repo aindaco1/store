@@ -20,6 +20,42 @@ Current release: `v1.4.0`. See the [changelog](../CHANGELOG.md) for release chan
 
 The [software licensing pilot](SOFTWARE_LICENSING.md) uses the Store checkout and private order pages in test mode. Store owns billing, grant requests and email delivery. A separate licensing service owns access and activation. Production software sales are disabled.
 
+## System map
+
+Follow a SKU across both build paths. The public JSON is useful for diagnosing
+what a shopper saw. The Worker makes its price decision from the generated
+catalog included in its own release.
+
+```mermaid
+flowchart TB
+    Repo["_products and _config.yml"] --> Site["Jekyll, Liquid and Sass"]
+    Repo --> Gen["Ruby catalog generator"]
+    Site --> Pages["GitHub Pages and public JSON"]
+    Pages --> Cart["Browser cart"]
+    Gen --> Worker["Cloudflare Worker"]
+    Cart -->|items and destination| Worker
+    Worker -->|reserve and commit| DO["Inventory Durable Object"]
+    Worker -->|create intent| Stripe
+    Stripe -->|signed payment event| Worker
+    Worker --> KV["Orders and delivery state in KV"]
+    Worker --> R2["R2 download objects"]
+    KV --> Mail["Email outbox and Resend"]
+```
+
+| Boundary | What to inspect |
+| --- | --- |
+| Public catalog | [Product JSON](../api/products.json), [add-ons](../api/add-ons.json) and [cart](../assets/js/cart-provider.js). The browser submits identifiers, choices and quantities. |
+| Checkout | [Catalog validator](../worker/src/catalog.js), [coupons](../worker/src/coupons.js), [tax](TAX.md) and [shipping](SHIPPING.md). Preview and final validation can occur at different times. |
+| Scarce stock | [Checkout coordinator](../worker/src/checkout-coordinator.js) runs inside the [inventory Durable Object](../worker/src/tier-inventory-do.js). The [public projection](../worker/src/store-inventory-projection.js) can lag reservations. |
+| Money and access | [Payment integrity](../worker/src/payment-integrity.js), [reconciliation](../worker/src/store-payment-reconciliation.js) and [orders](../worker/src/orders.js). Confirmed state gates fulfillment. |
+| Communication | The [outbox](../worker/src/email-outbox.js) records delivery attempts. [Event registration](../worker/src/event-registration.js) and [daily product reports](../worker/src/product-reports.js) use order data for separate purposes. |
+| Private operations | [Admin authentication](../worker/src/admin-auth.js) checks access. [Admin reads](../worker/src/admin-store-read-model.js) use a [cache policy](../worker/src/workers-cache-policy.js). A cached report cannot settle a payment or reserve stock. |
+
+The [Worker guide](../worker/README.md) lists routes and bindings. The
+[data inventory](../config/store-data-inventory.json) records what must be
+protected and recovered. Product media belongs in the repository. Private
+download bytes belong in R2, and the order determines who can access them.
+
 ## Shared Foundations and Ownership
 
 The [Platform pin test](../tests/unit/platform-pin.test.ts) records the exact
@@ -69,12 +105,29 @@ Verify the pins and generated/source copies with the [shared-dependency checks](
 
 ## Current Catalog
 
-At this sweep the source catalog contains:
+Check the revision you are working on. These commands read the tracked product
+sources and the generated Worker catalog without contacting a provider.
 
-- 51 product records in `_products/`
-- 26 active products and 25 archived products
-- 25 physical products, 24 ticket products, 1 digital product, and 1 free RSVP product
-- launch-test fixtures for controlled direct-link checkout/download/check-in smoke tests
+```bash
+git ls-files '_products/*.md' | wc -l
+node --input-type=module <<'JS'
+import snapshot from './worker/src/generated/catalog-snapshot.js';
+const counts = {};
+for (const product of snapshot.products) {
+  const type = product.fulfillment_type;
+  counts[type] = (counts[type] || 0) + 1;
+}
+console.table(counts);
+JS
+```
+
+The source count includes archived files. The [generator](../scripts/generate-catalog-snapshot.rb)
+skips `status: archive`. A product can have several variant SKUs, so file, SKU
+and available-unit counts answer different questions. For an individual item,
+compare its `identifier` and variant `sku` across the source, built
+`_site/api/products.json` and Worker snapshot. Availability still depends on
+the inventory coordinator. Use the [catalog workflow](WORKFLOWS.md#catalog-workflow)
+when an edit has reached only one output.
 
 Current product front matter still uses `category: dustwave` and `category: fronteras` as collection-compatible legacy values. `_includes/product-taxonomy.html` maps those values to Store collections and derives merchandising categories from fulfillment/type/shipping metadata.
 

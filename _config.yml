@@ -19,6 +19,9 @@ debug:
 exclude:
   - _site
   - README.md
+  - AGENTS.md
+  - CHANGELOG.md
+  - docs
   - LICENSE
   - worker
   - scripts

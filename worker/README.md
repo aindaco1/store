@@ -2,6 +2,13 @@
 
 Cloudflare Worker API for Store checkout, fulfillment, admin operations, shipping, tax, Stripe webhooks, email delivery, inventory reservations, coupons, reminders, observability, and signed downloads.
 
+Start at [src/index.js](src/index.js) for request routing and scheduled work.
+Trace a checkout through [catalog validation](src/catalog.js),
+[attempt coordination](src/checkout-coordinator.js) and [order state](src/orders.js).
+The [system map](../docs/PROJECT_OVERVIEW.md#system-map) connects these paths
+to the storefront. For a stalled purchase, use the [order checks](../docs/WORKFLOWS.md#troubleshooting-an-order)
+before retrying any operation.
+
 ## Shared Platform Boundary
 
 The [project overview](../docs/PROJECT_OVERVIEW.md#shared-foundations-and-ownership) records the shared dependency pins and Store ownership boundary. See the [root README](../README.md#current-state) for the current Store release. The Worker consumes the pinned

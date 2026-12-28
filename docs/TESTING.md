@@ -6,6 +6,26 @@ The current gate covers deterministic repository media evidence, DRY add-on pric
 
 The default test path is Store-only. It covers product pages, cart behavior, first-party checkout, Store admin operations, coupons, order lookup, reminders, content safety, and Worker security.
 
+## Choose a test by change
+
+Run the smallest relevant group from the repository root after
+[local setup](CONTRIBUTING.md#local-setup). Each command uses local fixtures.
+For a release, also run `npm run test:premerge` and the applicable provider checks.
+
+| Change | Focused command |
+| --- | --- |
+| Catalog generation and price validation | `npx vitest run tests/unit/local-catalog-sync.test.ts tests/unit/store-catalog.test.ts tests/unit/store-order-draft.test.ts` |
+| Ticket holds, inventory and public availability | `npx vitest run tests/unit/checkout-holds.test.ts tests/unit/tier-inventory-do.test.ts tests/unit/public-store-inventory-endpoint.test.ts` |
+| Webhook replay and reconciliation | `npx vitest run tests/unit/stripe-webhook-resume.test.ts tests/unit/store-payment-reconciliation.test.ts` |
+| Downloads, registrations and email | `npx vitest run tests/unit/store-download-access.test.ts tests/unit/event-registration.test.ts tests/unit/email-outbox.test.ts` |
+| Shipping and local tax estimates | `npx vitest run tests/unit/shipping.test.ts tests/unit/tax.test.ts tests/unit/open-us-tax.test.ts tests/unit/address-consistency.test.ts` |
+| Dashboard access and read caching | `npx vitest run tests/unit/admin-auth.test.ts tests/unit/admin-isolation.test.ts tests/unit/workers-cache-policy.test.ts` |
+
+For price changes compare both [catalog outputs](PROJECT_OVERVIEW.md#current-catalog).
+For documentation changes, check relative links and build with `JEKYLL_ENV=production
+bundle exec jekyll build`. The public artifact must omit the maintainer guides,
+agent instructions and changelog. The premerge artifact check enforces this.
+
 ## Shared Dependency Checks
 
 `npm run jekyll-template:check` verifies that the 17 locally built Jekyll
