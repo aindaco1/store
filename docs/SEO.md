@@ -15,6 +15,24 @@ Store SEO focuses on public product, terms, and home pages. Admin pages are excl
 - Product SEO still depends on `_products/*` fields, generated localized product routes, and Store's Product/Offer JSON-LD.
 - `v1.0.6` release evidence keeps rendered canonical, hreflang, Open Graph, Twitter card, Product/Offer/Breadcrumb JSON-LD, sitemap, robots, and private-route `noindex` behavior in the release smoke path.
 
+## Sharing a product
+
+Open the public product page in the language you want to share. The share
+bar reads the page’s canonical URL and Open Graph title. Someone opening
+that link sees the product in the same language and chooses their own
+options. Changing a variant or adding an item to the cart leaves the link
+unchanged. The storefront home page also has a share bar.
+
+For Instagram, choose **Story** or **Post** to prepare artwork. Product
+pages use the product photo when available. Add the public link separately
+with the Story link sticker. The artwork and the preview a social network
+builds from page metadata are separate outputs.
+
+To check a change, open a public product in both languages, select a
+variant and copy the link. Compare each result with the page’s canonical
+URL. Check the image in both formats on a narrow screen. The
+[share bar](../assets/js/store-share.js) stays hidden in an embedded preview.
+
 ## Public Metadata
 
 Shared includes generate:

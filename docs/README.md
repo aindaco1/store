@@ -4,6 +4,8 @@ Start with the guide for the work you are doing. The [root README](../README.md)
 
 ## Where to start when something breaks
 
+- **An estimate appears to be missing local tax** — [read the quote’s coverage](TAX.md#reading-a-tax-estimate) and check which data the Worker uses.
+
 - **Wrong price or sold-out badge** — compare the two [catalog outputs](PROJECT_OVERVIEW.md#current-catalog) and the [inventory projection](WORKFLOWS.md#inventory-workflow).
 - **Buyer left during checkout** — follow the [hold states and recovery rules](CHECKOUT_HOLDS.md#authority-and-payment-boundaries).
 - **A charge appears without fulfillment** — start with [order troubleshooting](WORKFLOWS.md#troubleshooting-an-order). Keep order links and buyer information private.
@@ -28,7 +30,7 @@ Start with the guide for the work you are doing. The [root README](../README.md)
 | [Admin dashboard](DASHBOARD.md) | Private product/media editing, orders, inventory, coupons, analytics, marketing, users, and publishing |
 | [RSVP registration](RSVP.md) | Registration windows, named attendees, custom questions, private responses, and check-in |
 | [Localization](I18N.md) | Shared translated copy, locale routing, product overrides, and adding a language |
-| [SEO](SEO.md) | Metadata, crawl behavior, product requirements, and private route visibility |
+| [SEO](SEO.md) | [Public sharing and artwork](SEO.md#sharing-a-product), metadata, crawl behavior, product requirements, and private route visibility |
 
 ## Payments, Fulfillment, And Operations
 
@@ -62,6 +64,7 @@ Start with the guide for the work you are doing. The [root README](../README.md)
 - [Roadmap](ROADMAP.md): current capability inventory and future work.
 - [Checkout hold implementation](CHECKOUT_HOLDS.md) — ticket reservation policy, payment boundaries, and recovery.
 - [Checkout UX review, September 2026](checkout-ux-review-2026-09-24.md): HoldMyTicket comparison, Store pre-payment observations, and proposed checkout/hold improvements; planning evidence, not shipped behavior.
+- [v1.5.0 upgrade checklist](release-evidence/v1.5.0.md) covers checks and rollback for this release.
 - [Changelog](../CHANGELOG.md): version-by-version changes.
 - [Release evidence](release-evidence/): dated validation, provider, rollout, and rollback records, including historical design QA.
 - [2026-09-09 admin access rollout](release-evidence/2026-09-09-admin-access-isolation.md): Store/Pool identity isolation, role enforcement, and removal of the redundant Store checkbox.
@@ -75,3 +78,11 @@ Keep procedures in the guide that owns the topic and link to them from other gui
 Keep README, LICENSE, AGENTS, and CHANGELOG at the repository root. Root `admin.md`, `orders.md`, `order-success.md`, and `terms.md` are Jekyll page sources. Worker and test READMEs stay beside their code, and shared submodules retain their own documentation.
 
 When moving a guide, update incoming links and check relative paths and section anchors from its new location. Keep this index current as guides are added or consolidated.
+
+## Writing public release notes
+
+Describe what changed, who will notice it and what a fork needs to verify.
+Use synthetic examples. Summarize checks and their limits in the release
+record. Keep raw logs, screenshots of real accounts, customer records and
+deployment-specific settings in private operator records. Review the
+rendered Markdown and attachments before publishing.

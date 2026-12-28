@@ -2,7 +2,19 @@
 
 ## Unreleased
 
-- Visitors can share the storefront and individual public products in English or Spanish. The responsive bar uses the canonical page URL and leaves shopping and checkout state private.
+## v1.5.0 - 2026-12-27
+
+### Shopping and sharing
+
+- Visitors can share the storefront and individual public products in English or Spanish. Links use the public page address and leave cart and checkout state private.
+- The Instagram picker prepares Story and Post artwork. Product artwork features the product photo when available.
+- Checkout can estimate local tax for eligible ZIP codes from 19 states. When a source expires or a ZIP spans conflicting rates, shoppers see a regional estimate with a warning that local taxes may be missing. Confirmed orders keep their recorded totals.
+
+### Dashboard and releases
+
+- Dashboard field help works alongside existing descriptions. Select menus use a consistent indicator in the storefront, cart and dashboard.
+- The production workflow builds the storefront and Worker from the same reviewed revision. Maintainer guides stay out of the published storefront.
+- Access settings stay private. Review the [upgrade checklist](docs/release-evidence/v1.5.0.md) before deploying a fork.
 
 ## v1.4.0 - 2026-12-06
 

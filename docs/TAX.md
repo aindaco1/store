@@ -7,11 +7,27 @@ uses the same US lookup. `flat`, paid `zip_tax`, and international rules retain
 their existing behavior. No subscription, API key, new database, or runtime
 request is needed for the bundled US data.
 
+## Reading a tax estimate
+
+For the bundled US lookup, read the quote’s `coverage` before comparing
+rates. Both results below are estimates.
+
+| Coverage | What happened | What to check |
+| --- | --- | --- |
+| `zip_local` | The ZIP matched one eligible general rate. | Check the edition’s effective dates, `sourceUpdatedAt` and `dataVersion`. A ZIP alone cannot resolve street boundaries. |
+| `state_only` | The Worker used the regional fallback. | Look for “local taxes may be missing” even if the amount is zero. Check for an ambiguous ZIP, an expired edition or a subtotal limit. |
+
+A weekly source check can finish without changing the data at checkout.
+Platform prepares a candidate for review. A maintainer then updates the
+pinned Platform revision and releases the Worker. A Pages rebuild alone
+leaves the Worker’s rates unchanged. Downloading the same file again
+does not restart its 90-day freshness window.
+
 ## Coverage and estimates
 
-[Platform Tax Core 0.6.0](../shared/dust-wave-platform/packages/tax-core/refresh/README.md)
+[Platform Tax Core 0.6.0](https://github.com/aindaco1/dust-wave-platform/blob/4d3100258a24089e4e8dbdf305b84403099371ef/packages/tax-core/refresh/README.md)
 checks 19 state sources. Only ZIPs with a current, unambiguous general
-rate qualify. The [Platform source table](../shared/dust-wave-platform/packages/tax-core/refresh/README.md#sources-and-meaning)
+rate qualify. The [Platform source table](https://github.com/aindaco1/dust-wave-platform/blob/4d3100258a24089e4e8dbdf305b84403099371ef/packages/tax-core/refresh/README.md#sources-and-meaning)
 lists each source. Alaska uses the remote seller commission's paired sheets.
 Virginia requires agreement with its general locality schedule. Streamlined
 Sales Tax states require a full ZIP record and agreement across every
@@ -23,27 +39,22 @@ and $300 in Tennessee to avoid applying rates beyond local limits.
 A local match does not authorize collection. Under the existing US origin
 settings the sales-tax library returns `charge.direct = false` for Alaska.
 A matched Alaska quote keeps the source and a zero charge.
-The Worker records
-`state_agency_zip_snapshot`, the version digest and original source timestamp.
+For a state agency match, the Worker records `state_agency_zip_snapshot`,
+the version digest and the source timestamp.
 
-Local quotes are estimates. ZIP data cannot establish street-level jurisdiction.
-A quote needs an active edition less than 90 days old. Incomplete matches,
-unsupported destinations and gaps between releases use the existing regional
-estimate. The legacy source cannot gain a new date from another state's update.
+Only an active edition less than 90 days old qualifies. Each source
+retains its own timestamp when another state changes.
 
 The Worker skips ZIPs with conflicting address or ZIP+4 records,
 cross-state matches, multiple applicable cities/counties, missing or overlapping
 active rates, and unsupported county/city combinations. A supplied ZIP+4 does
 not bypass those checks. Alabama, Colorado, and Louisiana are excluded because
 the upstream documents local coverage gaps. New Mexico uses its existing
-provider. Rates older than 90 days **since the source asset update** expire;
-re-downloading an unchanged file does not renew freshness.
+provider.
 
-As selected by the store owner, missing/ambiguous/stale local coverage keeps the
-existing offline regional rate and lets checkout continue. The customer sees
-**Estimated tax (...%; local taxes may be missing)**, including on zero-rate
-fallbacks. This can undercollect local tax. It is a deliberate availability
-policy, not an assertion that the offline rate is the complete amount due.
+Checkout can continue with a regional estimate if local coverage is
+missing, ambiguous or stale. The displayed estimate can understate
+local tax. See [Reading a tax estimate](#reading-a-tax-estimate).
 
 The Worker uses the same resolver for previews and canonical checkout. New
 orders retain the server-generated estimate flag, coverage, source version,
@@ -62,7 +73,7 @@ rate alone does not establish that an NM event owes NYC tax. See
 
 Platform checks agency files Mondays at 09:17 UTC and on manual
 dispatch. The read-only job uploads validated changes for review. For a
-local candidate, follow the [Python setup and data review guide](../shared/dust-wave-platform/packages/tax-core/refresh/README.md),
+local candidate, follow the [Python setup and data review guide](https://github.com/aindaco1/dust-wave-platform/blob/4d3100258a24089e4e8dbdf305b84403099371ef/packages/tax-core/refresh/README.md),
 then run `npm run tax:update -- --output=/absolute/candidate.json`.
 The command leaves the bundled data and submodule pin untouched.
 
