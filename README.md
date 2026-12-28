@@ -4,9 +4,11 @@ Store is Dust Wave's open-source, static-first commerce layer for products, tick
 
 ## Current State
 
-Current release: `v1.4.0`. See the [changelog](CHANGELOG.md) for changes and [release evidence](docs/release-evidence/) for verification and rollback records.
+Current release: `v1.5.0`. See the [release notes](https://github.com/aindaco1/store/releases/tag/v1.5.0), [changelog](CHANGELOG.md) and [upgrade checklist](docs/release-evidence/v1.5.0.md).
 
 Jekyll renders the storefront from repository-backed products. The Worker owns canonical pricing, inventory reservations, payments, orders, fulfillment, email, and private administration. Store uses pinned shared Platform and Jekyll Template components while retaining its own catalog, configuration, provider policy, deployment, and rollback authority.
+
+Visitors can [share a product](docs/SEO.md#sharing-a-product) in English or Spanish and prepare artwork for Instagram. At checkout, [tax estimates](docs/TAX.md#reading-a-tax-estimate) identify when local rates may be missing.
 
 Operators can review lifetime product sales in daily reports, compare order revenue by campaign channel, and set independent row limits on frequently used dashboard tables. Software licensing is available in an isolated test environment. See the [dashboard guide](docs/DASHBOARD.md), [product report details](docs/EMAIL.md#daily-product-reports), and [licensing pilot](docs/SOFTWARE_LICENSING.md).
 

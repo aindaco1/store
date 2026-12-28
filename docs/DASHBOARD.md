@@ -35,11 +35,9 @@ Roles:
 - `super_admin`: full dashboard access, including Settings.
 - Store-scoped limited admin with `accessScopes: ["store"]`: products, coupons, downloads, orders, inventory, attendance, analytics, and marketing. Settings and user management are denied by the Worker as well as hidden in the dashboard; the session lands on Orders.
 
-Store users are independent of Pool campaign users. Store saves its list at
-`store-admin-users:v1`; its login nonces, sessions, login history, and audit
-events also use `store-admin-` keys. The Pool's unprefixed keys are never used
-as a fallback, even when both Workers share a KV namespace. A person who
-works in both apps needs a separate assignment in each app.
+Store and Pool manage permissions independently. Someone who works in both
+apps needs a separate assignment in each. For initial setup, follow the
+[private setup guide](SECURITY.md#private-admin-recovery).
 
 The user editor asks for Name, Email, and Role. It automatically includes
 `accessScopes: ["store"]` for limited admins; no separate Access checkbox is

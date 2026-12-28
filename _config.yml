@@ -48,8 +48,8 @@ exclude:
   - shared/dust-wave-platform/packages/tax-core/bin
 platform:
   name: Shop
-  version: 1.4.0
-  release_label: v1.4.0
+  version: 1.5.0
+  release_label: v1.5.0
   company_name: Dust Wave
   support_email: info@dustwave.xyz
   orders_email_from: Dust Wave Shop <orders@shop.dustwave.xyz>

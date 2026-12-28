@@ -2,7 +2,7 @@
 
 Store is Dust Wave's static-first commerce layer for products, tickets, RSVPs, digital downloads, and services. It succeeds `aindaco1/dust-wave-shop` and replaces Snipcart with a first-party cart, Cloudflare Worker API, Stripe checkout, fulfillment, and admin workflow.
 
-Current release: `v1.4.0`. See the [changelog](../CHANGELOG.md) for release changes and [release evidence](release-evidence/) for validation and rollback records. The [roadmap](ROADMAP.md) owns the current capability inventory and future work.
+Current release: `v1.5.0`. See the [release notes](https://github.com/aindaco1/store/releases/tag/v1.5.0), [changelog](../CHANGELOG.md) and [upgrade checklist](release-evidence/v1.5.0.md). The [roadmap](ROADMAP.md) covers current capabilities and future work.
 
 ## Architecture
 
@@ -37,6 +37,7 @@ flowchart TB
     Worker -->|reserve and commit| DO["Inventory Durable Object"]
     Worker -->|create intent| Stripe
     Stripe -->|signed payment event| Worker
+    Rates["Reviewed Platform tax data"] -->|bundled at release| Worker
     Worker --> KV["Orders and delivery state in KV"]
     Worker --> R2["R2 download objects"]
     KV --> Mail["Email outbox and Resend"]
