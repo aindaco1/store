@@ -34,6 +34,9 @@ dataset = "store_workers_cache_metrics"
 [triggers]
 crons = ["* * * * *"]
 
+[secrets]
+required = ["ADMIN_BOOTSTRAP_EMAILS"]
+
 [vars]
 SITE_BASE = "https://shop.dustwave.xyz"
 WORKER_BASE = "https://checkout.dustwave.xyz"
@@ -41,7 +44,6 @@ CANONICAL_SITE_BASE = "https://shop.dustwave.xyz"
 CANONICAL_WORKER_BASE = "https://checkout.dustwave.xyz"
 CORS_ALLOWED_ORIGIN = "https://shop.dustwave.xyz"
 APP_MODE = "live"
-ADMIN_USERS_JSON = "[{\"name\":\"Alonso\",\"email\":\"alonso@dustwave.xyz\",\"role\":\"super_admin\",\"accessScopes\":[]}]"
 SITE_TITLE = "Shop"
 SITE_DESCRIPTION = "Dust Wave merch, prints, tickets, downloads, and event RSVPs."
 PLATFORM_NAME = "Shop"
@@ -211,7 +213,6 @@ CANONICAL_SITE_BASE = "https://shop.dustwave.xyz"
 CANONICAL_WORKER_BASE = "https://checkout.dustwave.xyz"
 CORS_ALLOWED_ORIGIN = "http://127.0.0.1:4002"
 APP_MODE = "test"
-ADMIN_USERS_JSON = "[{\"name\":\"Alonso\",\"email\":\"alonso@dustwave.xyz\",\"role\":\"super_admin\",\"accessScopes\":[]}]"
 SITE_TITLE = "Shop"
 SITE_DESCRIPTION = "Dust Wave merch, prints, tickets, downloads, and event RSVPs."
 PLATFORM_NAME = "Shop"

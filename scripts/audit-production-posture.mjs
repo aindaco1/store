@@ -72,9 +72,9 @@ export function auditProductionPosture({ config, inventory, wranglerConfig = {},
   add('config:site-origin', siteOrigin ? 'ok' : 'action', siteOrigin || 'Canonical site origin must be explicit HTTPS');
   add('config:worker-origin', workerOrigin && workerOrigin !== siteOrigin ? 'ok' : 'action', workerOrigin || 'Canonical Worker origin must be explicit HTTPS and distinct');
   add('config:cors-origin', explicitHttpsOrigin(vars.CORS_ALLOWED_ORIGIN) === siteOrigin ? 'ok' : 'action', String(vars.CORS_ALLOWED_ORIGIN || 'missing'));
-  const users = (() => { try { return JSON.parse(String(vars.ADMIN_USERS_JSON || '[]')); } catch { return []; } })();
-  const superAdmins = Array.isArray(users) ? users.filter((user) => user?.role === 'super_admin') : [];
-  add('config:admin-users', superAdmins.length > 0 ? 'ok' : 'action', `${superAdmins.length} configured super-admins`);
+  const publicUsers = ['ADMIN_USERS_JSON', 'ADMIN_BOOTSTRAP_EMAILS'].some(key => Object.hasOwn(vars, key));
+  add('config:admin-users', publicUsers ? 'action' : 'ok',
+    publicUsers ? 'Remove plaintext admin bindings' : 'No plaintext admin bindings');
   const kv = new Set((inventory.kvNamespaces || []).map((entry) => entry.binding));
   const r2 = new Set((inventory.r2Buckets || []).map((entry) => entry.binding));
   const durable = new Set((inventory.durableObjects || []).map((entry) => entry.name));

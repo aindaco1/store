@@ -144,15 +144,10 @@ The Terms page is the source for customer-facing policy copy and follows the con
 
 ## Admin Users
 
-Admins are managed through the dashboard or `_config.yml` during bootstrap:
-
-```yaml
-admin:
-  users:
-    - name: Alonso
-      email: alonso@dustwave.xyz
-      role: super_admin
-```
+Set the [private recovery secret](SECURITY.md#private-admin-recovery)
+before deployment. Manage users and roles in **Settings → Users**. Store
+keeps those records in its own KV directory. Leave `admin.users` out of
+`_config.yml` and all local overrides.
 
 Limited admins use `accessScopes: ["store"]`.
 

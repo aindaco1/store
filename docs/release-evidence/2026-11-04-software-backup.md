@@ -77,8 +77,7 @@ user did not report moving it. Its two licensing planning documents were recover
 from recorded edits into the non-iCloud task backup, and updated there with this
 outcome. Consumer changes and this evidence remain in their original repositories.
 The original Platform directory and its unrelated files have not been recreated
-or claimed recovered. A source-only task backup is retained at
-`/Users/aindaco1/Documents/Codex/2026-11-04/licensing-backup-integration`.
+or claimed recovered. The operator retained a private source-only backup.
 
 
 ## November 5 restoration follow-up
@@ -96,15 +95,13 @@ historical `security/github-tokens-20260915-*` tags still reference unavailable
 objects; those refs were preserved, so full `git fsck` is not clean. Platform's
 pinned dependencies were reinstalled from the offline cache after a missing
 esbuild executable was detected. Its 397 tests and both clean-checkout recipes
-then passed. Audit files are under
-`/Users/aindaco1/Documents/Codex/2026-11-05/platform-restoration-check`.
+then passed. The operator retained the audit files privately.
 
 
 Store's restored test runner initially could not start workers. Reinstalling its
 unchanged lockfile from the offline cache resolved that; all 41 focused backup,
 restore and workflow-security tests passed on November 5. The incomplete generated
-dependency directory was set aside at
-`/Users/aindaco1/Library/Mobile Documents/com~apple~CloudDocs/.store-node-modules-recovery-20261105`.
+dependency directory was set aside locally.
 No package versions, paid-sales flags or deployments changed.
 
 
@@ -116,7 +113,6 @@ immutable object files were added to Platform. `git fsck --full` now passes,
 including reflogs. All refs, HEAD, index, configuration and existing Platform
 working-file hashes are unchanged. No history rewrite or tag deletion was needed.
 
-Recovery evidence and an isolated copy of the fetched histories are retained in
-`/Users/aindaco1/Documents/Codex/2026-11-05/platform-restoration-check/security-tag-followup`.
+The operator retained the evidence and fetched histories in private storage.
 This follow-up changed no runtime code, dependencies, paid-sales flags or deployments;
 application tests were not rerun for the Git metadata repair.

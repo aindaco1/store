@@ -69,8 +69,8 @@ function buildConfirmedEventOrder(now: Date) {
       status: 'confirmed',
       preferredLang: 'en',
       customer: {
-        email: 'alonso@dustwave.xyz',
-        name: 'Alonso'
+        email: 'casey@example.com',
+        name: 'Casey'
       },
       items: [{
         productId: 'dancewave',
@@ -143,7 +143,7 @@ describe('Store event email attachments and reminders', () => {
 
     const payload = await buildStoreOrderEmailPayload(env, order);
 
-    expect(payload?.email).toBe('alonso@dustwave.xyz');
+    expect(payload?.email).toBe('casey@example.com');
     expect(payload?.attachments.map((attachment: { filename: string }) => attachment.filename)).toEqual([
       'ticket-1.ics'
     ]);
@@ -179,7 +179,7 @@ describe('Store event email attachments and reminders', () => {
     });
 
     const payload = getEmailPayload(fetchMock);
-    expect(payload.to).toBe('alonso@dustwave.xyz');
+    expect(payload.to).toBe('casey@example.com');
     expect(payload.from).toBe('Dust Wave Shop <updates@dustwave.xyz>');
     expect(payload.subject).toBe('Event reminder | DANCEWAVE | Dust Wave Shop');
     expect(payload.html).toContain('This is your 1 week before reminder.');
@@ -197,7 +197,7 @@ describe('Store event email attachments and reminders', () => {
     const duplicate = JSON.parse(JSON.stringify(first));
     duplicate.orderToken = 'store-order-event456';
     duplicate.orderDraft.orderToken = duplicate.orderToken;
-    duplicate.orderDraft.customer.email = ' ALONSO@DUSTWAVE.XYZ ';
+    duplicate.orderDraft.customer.email = ' CASEY@EXAMPLE.COM ';
     duplicate.orderDraft.items[0].quantity = 2;
     const eventDetails = first.orderDraft.items[0].eventDetails;
     const env = {
@@ -226,7 +226,7 @@ describe('Store event email attachments and reminders', () => {
     await expect(processStoreEventFollowups(env, due)).resolves.toMatchObject({ sent: 1, failed: 0 });
 
     const payload = getEmailPayload(fetchMock);
-    expect(payload.to).toBe('alonso@dustwave.xyz');
+    expect(payload.to).toBe('casey@example.com');
     expect(payload.from).toBe('Dust Wave Shop <updates@dustwave.xyz>');
     expect(payload.reply_to).toBe('info@dustwave.xyz');
     expect(payload.subject).toBe('Thanks for showing up for DANCEWAVE | Dust Wave Shop');

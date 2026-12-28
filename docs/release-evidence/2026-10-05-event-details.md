@@ -76,8 +76,7 @@ Rollback through Deploy Production from `main`, with immutable ref
 
 Moved 15 generated artifact/metadata paths (167,879,068 bytes), including build
 output, caches, test output, temporary Worker bundles, and disposable verification
-fixtures, into recoverable Trash at
-`/Users/aindaco1/.Trash/store-cleanup-20261005-221105/`.
+fixtures, into a recoverable local folder.
 Its `cleanup-report.json` records original and recovery paths.
 
 Only `main` remains locally and remotely. The merged feature branch was removed

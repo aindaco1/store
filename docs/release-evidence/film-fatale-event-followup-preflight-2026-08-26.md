@@ -15,14 +15,9 @@ Status: **local candidate only; not deployed, queued, or sent**
 
 ## Film Fatale read-only audience evidence
 
-The fresh production KV scan was generated at `2026-08-26T18:12:08.993Z`. It read 466 orders without truncation and emitted no customer addresses into this evidence.
-
-- 49 matching confirmed orders
-- 74 tickets
-- 40 unique purchasers before suppression
-- 9 duplicate purchases collapsed
-- 40 eligible unique recipients
-- 0 unconfirmed, imported, launch-test, invalid, suppressed, or already-processed exclusions
+The production scan completed without truncation. The review covered
+confirmed orders, tickets, duplicate purchases, exclusions and eligible
+recipients. Exact counts and customer details are omitted.
 
 The preview sender is `Dust Wave Shop <updates@shop.dustwave.xyz>`. The English subject is `Thanks for showing up for FILM FATALE at the Guild Cinema | Dust Wave Shop`.
 

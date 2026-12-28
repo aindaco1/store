@@ -84,10 +84,7 @@ admin:
   production_site_url: https://shop.dustwave.xyz
   production_worker_url: https://checkout.dustwave.xyz
   turnstile_site_key: "0x4AAAAAADoTkzxDfszS1_v7"
-  users:
-    - name: Alonso
-      email: alonso@dustwave.xyz
-      role: super_admin
+  # Manage users in private Worker KV. Keep ADMIN_BOOTSTRAP_EMAILS in Worker secrets.
 admin_production_site_url: https://shop.dustwave.xyz
 admin_production_worker_url: https://checkout.dustwave.xyz
 pricing:

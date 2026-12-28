@@ -21,6 +21,7 @@ REQUIRED_BINDINGS = {
   kv_namespaces: ['STORE_STATE', 'RATELIMIT']
 }.freeze
 REQUIRED_SECRETS = [
+  'ADMIN_BOOTSTRAP_EMAILS',
   'ADMIN_SECRET',
   'ADMIN_SESSION_SECRET',
   'MAGIC_LINK_SECRET',
@@ -204,19 +205,6 @@ def wrangler_binding_names(content, binding, key = 'name')
   names
 end
 
-def parse_admin_users(value)
-  case value
-  when Array
-    value
-  when String
-    JSON.parse(value)
-  else
-    []
-  end
-rescue JSON::ParserError
-  []
-end
-
 def check_urls(config, local_config)
   expected = {
     'url' => EXPECTED_SITE_URL,
@@ -330,19 +318,13 @@ end
 def check_admin_users(config, root)
   wrangler_path = File.join(root, 'worker', 'wrangler.toml')
   wrangler_vars = File.exist?(wrangler_path) ? parse_toml_assignments(File.read(wrangler_path), '[vars]') : {}
-  config_users = parse_admin_users(deep_fetch(config, 'admin', 'users'))
-  worker_users = parse_admin_users(wrangler_vars['ADMIN_USERS_JSON'])
-  users = worker_users.any? ? worker_users : config_users
-  super_admins = users.select { |user| normalize_string(user['role']) == 'super_admin' && normalize_string(user['email']).include?('@') }
-
+  public_users = deep_fetch(config, 'admin', 'users') ||
+                 %w[ADMIN_USERS_JSON ADMIN_BOOTSTRAP_EMAILS].any? { |name| wrangler_vars.key?(name) }
   Check.new(
     id: 'admin-bootstrap-users',
-    status: super_admins.length >= 2 ? 'ok' : 'warning',
-    message: super_admins.length >= 2 ? 'At least two production super admins are configured.' : 'Only one trusted production super admin is configured; add a backup when practical.',
-    details: {
-      configured_users: users.map { |user| { name: user['name'], email: user['email'], role: user['role'], accessScopes: user['accessScopes'] || user['access_scopes'] || [] } },
-      super_admin_count: super_admins.length
-    }
+    status: public_users ? 'action' : 'manual',
+    message: public_users ? 'Remove admin identities from public configuration.' :
+      'Verify the private recovery email and confirm two trusted super admins can sign in. Never print the directory.'
   )
 end
 
