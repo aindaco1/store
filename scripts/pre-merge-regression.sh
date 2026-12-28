@@ -170,6 +170,10 @@ minify_site_assets() {
 }
 
 verify_build_artifacts() {
+  if [[ -e _site/docs || -e _site/AGENTS.md || -e _site/CHANGELOG.md ]]; then
+    echo "Maintainer documentation leaked into the storefront"
+    return 1
+  fi
   if [[ -e _site/shared/dust-wave-platform/examples ]]; then
     echo "Platform starter recipes leaked into the generated site"
     return 1
