@@ -30,7 +30,7 @@ list under `store-admin-users:v1`, preserving the Store owner as super admin
 and assigning `limited_admin` / `accessScopes: ["store"]` only to approved
 Store operators. Preserve Pool campaign assignments in its existing list.
 An existing isolated Store list must be reviewed before replacement; a missing
-list falls back only to Store's own configured or bootstrap users.
+list falls back to Store’s own [private recovery settings](SECURITY.md#private-admin-recovery).
 
 The cutover requires fresh Store sign-in: old shared sessions and invitation
 nonces are deliberately not migrated. Pool sign-in continues using its own

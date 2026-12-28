@@ -7,27 +7,13 @@ import { describe, expect, it } from 'vitest';
 const repoRoot = path.resolve(__dirname, '..', '..');
 const scriptPath = path.join(repoRoot, 'scripts', 'check-launch-readiness.rb');
 
-const users = [
-  { name: 'Alonso', email: 'alonso@dustwave.xyz', role: 'super_admin', accessScopes: [] },
-  { name: 'Backup', email: 'backup@dustwave.xyz', role: 'super_admin', accessScopes: [] },
-];
-
 function writeFile(root: string, relPath: string, content: string) {
   const target = path.join(root, relPath);
   fs.mkdirSync(path.dirname(target), { recursive: true });
   fs.writeFileSync(target, content, 'utf8');
 }
 
-function tomlString(value: string) {
-  return value.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
-}
-
-function baseConfig(options: { uspsClientId?: string; adminUsers?: typeof users } = {}) {
-  const adminUsers = options.adminUsers || users;
-  const userYaml = adminUsers.map((user) => `    - name: ${user.name}
-      email: ${user.email}
-      role: ${user.role}`).join('\n');
-
+function baseConfig(options: { uspsClientId?: string; exposeUsers?: boolean } = {}) {
   return `title: Store
 url: https://shop.dustwave.xyz
 platform:
@@ -36,9 +22,7 @@ platform:
 admin:
   production_site_url: "https://shop.dustwave.xyz"
   production_worker_url: "https://checkout.dustwave.xyz"
-  users:
-${userYaml}
-admin_production_site_url: "https://shop.dustwave.xyz"
+${options.exposeUsers ? '  users: [{email: private@example.test}]\n' : ''}admin_production_site_url: "https://shop.dustwave.xyz"
 admin_production_worker_url: "https://checkout.dustwave.xyz"
 tax:
   provider: "nm_grt"
@@ -61,8 +45,7 @@ platform:
 `;
 }
 
-function wranglerToml(options: { uspsClientId?: string; adminUsers?: typeof users } = {}) {
-  const adminUsers = options.adminUsers || users;
+function wranglerToml(options: { uspsClientId?: string; exposeUsers?: boolean } = {}) {
   return `name = "store-worker"
 
 [vars]
@@ -72,8 +55,7 @@ CANONICAL_SITE_BASE = "https://shop.dustwave.xyz"
 CANONICAL_WORKER_BASE = "https://checkout.dustwave.xyz"
 CORS_ALLOWED_ORIGIN = "https://shop.dustwave.xyz"
 APP_MODE = "live"
-ADMIN_USERS_JSON = "${tomlString(JSON.stringify(adminUsers))}"
-TAX_PROVIDER = "nm_grt"
+${options.exposeUsers ? 'ADMIN_USERS_JSON = "private@example.test"\n' : ''}TAX_PROVIDER = "nm_grt"
 SHIPPING_ORIGIN_ZIP = "87120"
 SHIPPING_ORIGIN_COUNTRY = "US"
 USPS_ENABLED = "true"
@@ -174,10 +156,9 @@ describe('launch readiness script', () => {
 
   it('flags local launch blockers without requiring external accounts', () => {
     writeFixture((root) => {
-      const oneAdmin = [users[0]];
-      writeFile(root, '_config.yml', baseConfig({ uspsClientId: '', adminUsers: oneAdmin }));
+      writeFile(root, '_config.yml', baseConfig({ uspsClientId: '', exposeUsers: true }));
       writeFile(root, '_config.local.yml', localConfig());
-      writeFile(root, 'worker/wrangler.toml', wranglerToml({ uspsClientId: '', adminUsers: oneAdmin }));
+      writeFile(root, 'worker/wrangler.toml', wranglerToml({ uspsClientId: '', exposeUsers: true }));
       writeFile(root, '_products/poster.md', physicalProduct(0));
       writeFile(root, '_products/download.md', digitalProduct(''));
 
@@ -185,10 +166,6 @@ describe('launch readiness script', () => {
       const actionIds = report.checks
         .filter((check: { status: string }) => check.status === 'action')
         .map((check: { id: string }) => check.id);
-      const warningIds = report.checks
-        .filter((check: { status: string }) => check.status === 'warning')
-        .map((check: { id: string }) => check.id);
-
       expect(result.status).toBe(1);
       expect(report.ok).toBe(false);
       expect(actionIds).toEqual(expect.arrayContaining([
@@ -196,7 +173,8 @@ describe('launch readiness script', () => {
         'active-inventory-baselines',
         'digital-download-keys',
       ]));
-      expect(warningIds).toContain('admin-bootstrap-users');
+      expect(actionIds).toContain('admin-bootstrap-users');
+      expect(result.stdout).not.toContain('private@example.test');
     });
   });
 });

@@ -315,3 +315,29 @@ import or upload. The scheduled backup workflow contains only these read
 credentials, never admin or Stripe payment credentials. Imports require empty
 isolated targets, preserve a durable acceptance lock and do not restore job
 schedules or sessions. See `BACKUP_RESTORE.md` for acceptance and key recovery.
+
+## Private admin recovery
+
+Manage access through **Settings → Users**. A valid, nonempty private KV
+directory takes precedence over all fallback settings, including after a
+user is removed. A Worker with no directory can still read a legacy private
+`ADMIN_USERS_JSON` binding. Otherwise it uses `ADMIN_BOOTSTRAP_EMAILS`.
+Every address on that comma-separated list gets super-admin privileges
+during bootstrap. Keep limited users in the dashboard.
+
+1. Check that a trusted super admin can sign in. Keep the existing session
+   open. Verify the Worker and account before changing its recovery setting.
+2. From `worker/` run `npx wrangler secret put ADMIN_BOOTSTRAP_EMAILS --env=""`.
+   Enter only approved recovery addresses at the prompt. Set the secret before
+   the first release. For local development use ignored `worker/.dev.vars`.
+3. Verify the secret **name** with `npx wrangler secret list --env=""` and
+   test access in a separate browser session. Check the active directory,
+   roles and assignments before ending the original session. A secret name
+   alone cannot confirm mailbox access.
+4. Keep a second trusted operator when possible. When removing an admin,
+   review the fallback list too. Preserve the directory during recovery.
+   A KV read failure should be investigated before attempting a change.
+
+Keep identities out of Jekyll, Wrangler variables, issue reports and release
+logs. When rolling back, use a revision with private recovery support.
+Older revisions may publish the original configuration again.

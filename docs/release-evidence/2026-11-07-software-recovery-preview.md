@@ -85,4 +85,4 @@ escrow, production scheduling and operational licensing RPO/RTO remain separate
 gates. No paid-launch readiness is claimed.
 
 Private working evidence and before/after source copies are retained outside
-iCloud at `/Users/aindaco1/Documents/Codex/2026-11-07/licensing-preview-recovery`.
+iCloud in private operator storage.

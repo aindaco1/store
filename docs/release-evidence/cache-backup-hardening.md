@@ -48,11 +48,10 @@
 
 ## Captured Recovery Drill Evidence
 
-- At `2026-07-10T13:58:27Z`, an operator-controlled age snapshot outside the repository captured 444 KV records across 14 authoritative/control families and one R2 object from a complete provider enumeration. Encryption decryptability and the encrypted archive checksum were verified; the final receipt contains warning categories/counts only. The sole warning was an expired Stripe CLI metadata inventory probe.
-- Isolated planning verified 70 checksum-covered artifacts, 417 order shapes, zero invalid actions, and zero missing value families. The restore performed seven writes only to the empty preview KV namespace and `store-downloads-preview` bucket.
-- Readback compared five non-empty KV families containing all 444 records plus the R2 object checksum using ten read commands, with zero command failures or mismatches. Exact-snapshot cleanup then targeted 444 KV records and one R2 object and verified zero residual snapshot-owned data. No production KV/R2 write or delete occurred.
+- The encrypted capture covered the authoritative KV families and a complete R2 enumeration. Isolated restore planning found no missing families or invalid actions.
+- The preview restore and readback matched the captured data. Cleanup targeted only the drill resources.
 - The drill exposed and fixed three live-format defects before sign-off: Wrangler bulk-get's 100-key request limit, Wrangler v4 raw-string value output, and missing-object R2 CLI exit/file behavior. Regression coverage now protects chunking, dual-format normalization, complete R2 capture, preview readback, idempotent cleanup, and sanitized evidence.
-- Store inventory aggregation covered 417 confirmed orders, 33 sold SKUs, and 639 sold units without emitting identifiers. Live Stripe comparison was intentionally blocked before provider access because Store/Pool local files contain a test-mode key; protected reconciliation now requires a dedicated restricted live-mode read key.
+- The inventory check covered confirmed orders, sold SKUs and quantities. Live Stripe comparison remained blocked before any provider access.
 - Admin exports were not included because a fresh one-time super-admin login token was unavailable. Decryption was verified on the originating operator machine, not a second isolated device. The encrypted archive is retained in operator-controlled storage, but no durable off-account S3 copy has been proven.
 
 ## Cache Evidence Boundary

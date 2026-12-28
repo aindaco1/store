@@ -78,6 +78,7 @@ const WORKER_SECRETS = [
   { name: 'FILM_STRIPE_SUMMARY_ADAPTER_SECRET', label: 'Film Stripe summary adapter bearer secret', required: false },
   { name: 'RESEND_API_KEY', label: 'Resend API key', required: true },
   { name: 'RESEND_WEBHOOK_SECRET', label: 'Resend delivery webhook signing secret', required: false },
+  { name: 'ADMIN_BOOTSTRAP_EMAILS', label: 'Private recovery email for a trusted super admin', required: true },
   { name: 'ADMIN_SECRET', label: 'Admin automation secret', required: true, generate: true },
   { name: 'ADMIN_SESSION_SECRET', label: 'Browser admin session secret', required: true, generate: true },
   { name: 'CHECKOUT_INTENT_SECRET', label: 'Checkout intent HMAC secret', required: true, generate: true },

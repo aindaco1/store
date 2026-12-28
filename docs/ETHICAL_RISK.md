@@ -215,3 +215,13 @@ is a purchase history, not net settlement or refund accounting. Storage reuses
 the quarantined outbox and existing limits/retention. Store operations owns
 recipient accuracy and retention of forwarded/downloaded attachments; removal
 cannot revoke delivered history. Tests and previews use synthetic records only.
+
+## Private admin configuration review
+
+The privacy risks are exposing operator identities and granting recovery
+access to the wrong account. Production releases require a Worker secret
+and reject public admin entries. The active directory remains authoritative.
+Verify the authorized recovery mailbox privately and compare directory roles
+and assignments across the release. Keep evidence to pass/fail outcomes.
+No change to magic links, sessions, authorization, payments or email delivery.
+The deploying operator owns the remaining risk of a stale recovery list.

@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "requiredSecrets": [
+    "ADMIN_BOOTSTRAP_EMAILS",
     "ADMIN_SECRET",
     "ADMIN_SESSION_SECRET",
     "MAGIC_LINK_SECRET",

@@ -17,14 +17,14 @@
   },
   "sourceResources": {
     "workers": [
-      "dw-recovery-0a5491e29a678129-licensing",
-      "dw-recovery-0a5491e29a678129-store"
+      "redacted",
+      "redacted"
     ],
     "buckets": [
-      "dw-recovery-0a5491e29a678129-artifacts",
-      "dw-recovery-0a5491e29a678129-downloads"
+      "redacted",
+      "redacted"
     ],
-    "namespace": "248e51c1c8a3475db0335fecffc21f30"
+    "namespace": "redacted"
   },
   "source": {
     "deployed": true,
@@ -45,14 +45,14 @@
   },
   "resources": {
     "workers": [
-      "dw-recovery-84988e75313542be-licensing",
-      "dw-recovery-84988e75313542be-store"
+      "redacted",
+      "redacted"
     ],
     "buckets": [
-      "dw-recovery-84988e75313542be-artifacts",
-      "dw-recovery-84988e75313542be-downloads"
+      "redacted",
+      "redacted"
     ],
-    "namespace": "b783699276884ed4b26312be50bfab6e"
+    "namespace": "redacted"
   },
   "checks": [
     "remote credential boundaries",

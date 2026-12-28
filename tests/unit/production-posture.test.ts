@@ -29,6 +29,20 @@ function productionConfig() {
 }
 
 describe('Store production posture audit', () => {
+  it('requires private recovery and rejects plaintext users without echoing them', () => {
+    const ctx = productionConfig();
+    const secrets = ctx.config.requiredSecrets;
+    expect(secrets).toContain('ADMIN_BOOTSTRAP_EMAILS');
+    const missing = auditProductionPosture({ ...ctx, secrets: secrets.filter((n: string) => n !== 'ADMIN_BOOTSTRAP_EMAILS') });
+    expect(missing.checks).toContainEqual(expect.objectContaining({ id: 'secret:ADMIN_BOOTSTRAP_EMAILS', status: 'action' }));
+    for (const name of ['ADMIN_USERS_JSON', 'ADMIN_BOOTSTRAP_EMAILS']) {
+      const vars = { ...ctx.inventory.vars, [name]: 'private@example.test' };
+      const result = auditProductionPosture({ ...ctx, inventory: { ...ctx.inventory, vars }, secrets });
+      expect(result.checks).toContainEqual(expect.objectContaining({ id: 'config:admin-users', status: 'action' }));
+      expect(JSON.stringify(result)).not.toContain('private@example.test');
+    }
+  });
+
   it('reports names and statuses without secret values', () => {
     const { config, inventory, wranglerConfig } = productionConfig();
     const allSecrets = [...config.requiredSecrets, ...config.recommendedSecrets].map((name: string) => ({ name, type: 'secret_text' }));

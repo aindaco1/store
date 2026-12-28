@@ -107,12 +107,12 @@ describe('admin Turnstile sign-in', () => {
 
     const email = document.getElementById('admin-email') as HTMLInputElement;
     const form = document.getElementById('admin-login-form') as HTMLFormElement;
-    email.value = 'alonso@dustwave.xyz';
+    email.value = 'casey@example.com';
     form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
 
     await waitFor(() => authStartBodies.length === 1);
     expect(authStartBodies[0]).toMatchObject({
-      email: 'alonso@dustwave.xyz',
+      email: 'casey@example.com',
       preferredLang: 'en',
       turnstileToken: 'turnstile-client-token'
     });
@@ -127,7 +127,7 @@ describe('admin Turnstile sign-in', () => {
     vi.stubGlobal('fetch', vi.fn(async (url: string | URL | Request) => {
       if (String(url).endsWith('/admin/session')) {
         return jsonResponse({
-          user: { email: 'alonso@dustwave.xyz', role: 'super_admin' },
+          user: { email: 'casey@example.com', role: 'super_admin' },
           csrfToken: 'csrf-token'
         });
       }

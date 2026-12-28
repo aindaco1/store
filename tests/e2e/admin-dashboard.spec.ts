@@ -1259,7 +1259,7 @@ function storeOrdersPayload(params: Record<string, string> = {}, checkIns: Recor
         }],
         attendees: [{
           id: 'attendee-1',
-          name: 'Alonso Indacochea',
+          name: 'Casey Example',
           answers: [{
             id: 'age_group',
             label: 'Age group',
@@ -4365,7 +4365,7 @@ test.describe('Admin Dashboard', () => {
     const demoRow = ordersResults.locator('tbody tr').filter({ hasText: DEMO_ORDER_TOKEN });
     const actions = demoRow.locator('.admin-store-orders__actions');
     await expect(actions).toContainText('Registration responses');
-    await expect(actions).toContainText('Alonso Indacochea');
+    await expect(actions).toContainText('Casey Example');
     await expect(actions).toContainText('Kathleen Holscher');
     await expect.poll(() => actions.evaluate((cell: HTMLElement) => {
       const buttons = Array.from(cell.querySelectorAll('.btn')) as HTMLElement[];

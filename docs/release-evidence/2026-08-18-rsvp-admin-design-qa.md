@@ -4,21 +4,10 @@ Historical local review from 2026-08-18, associated with the [v1.2.0 release evi
 
 ## Evidence
 
-### Source visual truths
+### Visual references
 
-- Desktop order overflow: `/var/folders/pq/k53r7k297k910qhn8h5q9jbw0000gn/T/codex-clipboard-c9a59049-582a-4c6d-a6e1-b58e978cfa04.png`
-- RSVP question builder: `/var/folders/pq/k53r7k297k910qhn8h5q9jbw0000gn/T/codex-clipboard-b9dea9d1-7563-4af9-b448-e335ae7edca9.png`
-- Browser-rendered implementation: `http://127.0.0.1:4002/admin/`
-
-### Rendered artifacts
-
-- Order implementation: `/Users/aindaco1/.codex/visualizations/2026/08/18/01a015e6-2c1c-7223-8d33-ab3ea1fc7de4/rsvp-orders-final-normal.png`
-- Initial builder implementation: `/Users/aindaco1/.codex/visualizations/2026/08/18/01a015e6-2c1c-7223-8d33-ab3ea1fc7de4/rsvp-builder-normal-viewport.png`
-- Initial builder controls: `/Users/aindaco1/.codex/visualizations/2026/08/18/01a015e6-2c1c-7223-8d33-ab3ea1fc7de4/rsvp-builder-controls.png`
-- Order before/after comparison: `/Users/aindaco1/.codex/visualizations/2026/08/18/01a015e6-2c1c-7223-8d33-ab3ea1fc7de4/rsvp-orders-before-after.png`
-- Automatic-value builder: `/Users/aindaco1/.codex/visualizations/2026/08/18/01a015e6-2c1c-7223-8d33-ab3ea1fc7de4/rsvp-builder-auto-values.png`
-- Automatic-value side-by-side comparison: `/Users/aindaco1/.codex/visualizations/2026/08/18/01a015e6-2c1c-7223-8d33-ab3ea1fc7de4/rsvp-builder-auto-values-comparison.png`
-- Stable ID help interaction: `/Users/aindaco1/.codex/visualizations/2026/08/18/01a015e6-2c1c-7223-8d33-ab3ea1fc7de4/rsvp-builder-auto-values-help.png`
+The private review packet contains the original order overflow and RSVP
+builder captures, the rendered comparisons and the stable ID controls.
 
 ## Capture normalization
 

@@ -109,7 +109,7 @@ function addDaysIso(baseIso, days) {
 
 function physicalAddress(overrides = {}) {
   return {
-    name: overrides.name || 'Alonso Customer',
+    name: overrides.name || 'Casey Customer',
     line1: overrides.line1 || '123 Central Ave NW',
     line2: overrides.line2 || '',
     city: overrides.city || 'Albuquerque',
@@ -556,12 +556,12 @@ async function buildOrders() {
       }
     }),
     buildStoredOrder({
-      orderToken: 'store-order-local-alonso-001',
+      orderToken: 'store-order-local-casey-001',
       createdAt: '2026-06-21T17:15:00.000Z',
       confirmedAt: '2026-06-21T17:17:00.000Z',
       customer: {
-        email: 'alonso@dustwave.xyz',
-        name: 'Alonso'
+        email: 'casey@example.com',
+        name: 'Casey'
       },
       shippingAddress: {
         line1: '500 Central Ave NW',
@@ -621,12 +621,12 @@ async function buildOrders() {
       }
     }),
     buildStoredOrder({
-      orderToken: 'store-order-local-alonso-002',
+      orderToken: 'store-order-local-casey-002',
       createdAt: '2026-06-22T23:30:00.000Z',
       confirmedAt: '2026-06-22T23:31:00.000Z',
       customer: {
-        email: 'alonso@dustwave.xyz',
-        name: 'Alonso'
+        email: 'casey@example.com',
+        name: 'Casey'
       },
       items: [
         baseItem({

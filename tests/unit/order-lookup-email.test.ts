@@ -42,7 +42,7 @@ function mockResend() {
   return fetchMock;
 }
 
-function mockStripeAndResend(email: string, name = 'Alonso Indacochea') {
+function mockStripeAndResend(email: string, name = 'Casey Example') {
   const fetchMock = vi.fn(async (input) => {
     const url = String(input || '');
     if (url.includes('/v1/payment_intents/pi_lookup123')) {
@@ -81,7 +81,7 @@ describe('Store order lookup delivery', () => {
   it('delivers lookup emails inline for local development requests', async () => {
     const storeState = new MockKVNamespace();
     const ratelimit = new MockKVNamespace();
-    const email = 'alonso@dustwave.xyz';
+    const email = 'casey@example.com';
     const hash = emailHash(email);
     await storeState.put(`store-order-email:${hash}`, JSON.stringify({
       version: 1,
@@ -136,7 +136,7 @@ describe('Store order lookup delivery', () => {
   it('backfills missing order emails from Stripe, rebuilds lookup indexes, and keeps lookup links reusable until expiry', async () => {
     const storeState = new MockKVNamespace();
     const ratelimit = new MockKVNamespace();
-    const email = 'alonso@hey.com';
+    const email = 'casey@example.test';
     const orderToken = 'store-order-lookup123';
     await storeState.put(`orders:${orderToken}`, JSON.stringify({
       orderToken,
@@ -153,7 +153,7 @@ describe('Store order lookup delivery', () => {
         currency: 'USD',
         customer: {
           email: '',
-          name: 'Alonso Indacochea'
+          name: 'Casey Example'
         },
         totals: {
           itemCount: 2,
@@ -232,7 +232,7 @@ describe('Store order lookup delivery', () => {
       orderDraft: {
         customer: {
           email,
-          name: 'Alonso Indacochea'
+          name: 'Casey Example'
         }
       }
     });
