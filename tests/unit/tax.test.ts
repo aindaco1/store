@@ -390,4 +390,33 @@ describe('reviewed Platform state editions', () => {
     clock.mockReturnValue(Date.parse('2027-02-24T00:00Z'));
     expect(await quoteTax(env, input)).toMatchObject({ estimated: true, coverage: 'state_only' });
   });
+
+  it('uses reviewed whole-ZIP rates only in the applicable period and below local limits', async () => {
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-28T12:00Z'));
+    const env = { TAX_PROVIDER: 'nm_grt', TAX_ORIGIN_COUNTRY: 'US' };
+    const quote = (state: string, postalCode: string, subtotalCents = 10000) =>
+      quoteTax(env, { subtotalCents, destination: { country: 'US', state, postalCode } });
+    const fallback = { estimated: true, coverage: 'state_only' };
+    expect(await quote('VA', '22314')).toMatchObject({ taxCents: 600, coverage: 'zip_local' });
+    expect(await quote('VA', '23185')).toMatchObject(fallback);
+    // The existing sales-tax policy sets charge.direct=false for Alaska.
+    // A verified borough rate must not override that collection decision.
+    expect(await quote('AK', '99801')).toMatchObject({
+      taxCents: 0, effectiveRate: 0, coverage: 'zip_local', source: 'state_agency_zip_snapshot',
+      dataVersion: expect.stringMatching(/^state-AK:[a-f0-9]{64}$/)
+    });
+    expect(await quote('AK', '99801', 50001)).toMatchObject(fallback);
+    expect(await quote('WA', '98101')).toMatchObject(fallback);
+    clock.mockReturnValue(Date.parse('2027-01-01T12:00Z'));
+    expect(await quote('WA', '98101-1234')).toMatchObject({
+      estimated: true, taxCents: 1066, coverage: 'zip_local', source: 'state_agency_zip_snapshot',
+      dataVersion: expect.stringMatching(/^state-WA:[a-f0-9]{64}$/)
+    });
+    expect(await quote('WA', '98001')).toMatchObject(fallback);
+    expect(await quote('WY', '82930')).toMatchObject(fallback);
+    expect(await quote('TN', '37406')).toMatchObject({ taxCents: 925, coverage: 'zip_local' });
+    expect(await quote('TN', '37406', 30001)).toMatchObject(fallback);
+    clock.mockReturnValue(Date.parse('2027-02-23T00:00Z'));
+    expect(await quote('WA', '98101')).toMatchObject(fallback);
+  });
 });

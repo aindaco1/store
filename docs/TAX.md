@@ -9,12 +9,21 @@ request is needed for the bundled US data.
 
 ## Coverage and estimates
 
-[Platform Tax Core 0.5.0](../shared/dust-wave-platform/packages/tax-core/refresh/README.md)
-builds state editions from revenue agency tables in Arizona, California,
-Florida, Illinois, Missouri and New York and Streamlined Sales Tax files in
-Georgia and Kansas. The Apache-2.0 OpenSalesTax ZIP crosswalk, license and notice
-stay in Platform. New editions use the complete jurisdiction combination for
-each ZIP and supply a combined total or itemized rates. The Worker records
+[Platform Tax Core 0.6.0](../shared/dust-wave-platform/packages/tax-core/refresh/README.md)
+checks 19 state sources. Only ZIPs with a current, unambiguous general
+rate qualify. The [Platform source table](../shared/dust-wave-platform/packages/tax-core/refresh/README.md#sources-and-meaning)
+lists each source. Alaska uses the remote seller commission's paired sheets.
+Virginia requires agreement with its general locality schedule. Streamlined
+Sales Tax states require a full ZIP record and agreement across every
+applicable address and ZIP+4 record. Competing state claims block the ZIP.
+The Apache-2.0 OpenSalesTax crosswalk, license and notice stay in Platform.
+
+For subtotal-only quotes, the local lookup stops above $500 in Alaska
+and $300 in Tennessee to avoid applying rates beyond local limits.
+A local match does not authorize collection. Under the existing US origin
+settings the sales-tax library returns `charge.direct = false` for Alaska.
+A matched Alaska quote keeps the source and a zero charge.
+The Worker records
 `state_agency_zip_snapshot`, the version digest and original source timestamp.
 
 Local quotes are estimates. ZIP data cannot establish street-level jurisdiction.
@@ -22,7 +31,7 @@ A quote needs an active edition less than 90 days old. Incomplete matches,
 unsupported destinations and gaps between releases use the existing regional
 estimate. The legacy source cannot gain a new date from another state's update.
 
-Store deliberately skips ZIPs with address/ZIP+4-specific boundary records,
+The Worker skips ZIPs with conflicting address or ZIP+4 records,
 cross-state matches, multiple applicable cities/counties, missing or overlapping
 active rates, and unsupported county/city combinations. A supplied ZIP+4 does
 not bypass those checks. Alabama, Colorado, and Louisiana are excluded because
