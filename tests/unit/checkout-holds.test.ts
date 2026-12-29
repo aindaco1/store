@@ -314,7 +314,8 @@ describe('public checkout gateway', () => {
   });
 
   it.each(['ticket', 'contribution'])('checks origin, settles and reuses a paid %s attempt', async (kind) => {
-    const { background, request, postWebhook } = await checkoutGateway();
+    const { env, background, request, postWebhook } = await checkoutGateway();
+    env.CARD_STATEMENT_NAME = 'New Shop';
     const contribution = kind === 'contribution';
     const cart = { attemptId: first, items: [contribution ? { id: 'support-paradiso', price: 25.37, customAmountCents: 2537, quantity: 1 } : { id: 'a-night-in-paradiso', price: 20, quantity: 1 }], customer: { email: 'fixture@example.com' }, ...(contribution ? { abandonedCartConsent: true } : { tipPercent: 5 }) };
     for (const action of ['hold', 'status', 'extend', 'release']) {
@@ -332,6 +333,10 @@ describe('public checkout gateway', () => {
     expect(held.headers.get('cache-control')).toContain('no-store');
     expect(await held.json()).toMatchObject({ success: true, heldQuantity: contribution ? 0 : 1, items: [contribution ? { productId: 'support-paradiso', eventDetails: null } : { productId: 'a-night-in-paradiso', eventDetails: { venue: expect.any(String) } }] });
     const paid = await request('intent', cart);
+    const creation = vi.mocked(fetch).mock.calls.find(([url, options]) =>
+      String(url).endsWith('/payment_intents') && options?.method === 'POST');
+    expect(new URLSearchParams(String(creation?.[1]?.body)).get('statement_descriptor_suffix')).toBe('NEW SHOP');
+    env.CARD_STATEMENT_NAME = 'Renamed';
     expect(await paid.json()).toMatchObject({ success: true, orderToken: `store-order-${first}`, totals: { tipPercent: contribution ? 0 : 5, tipAmountCents: contribution ? 0 : 100 }, paymentIntentId: 'pi_fixture' });
     expect((await request('intent', cart)).status).toBe(200);
     expect(createCount).toBe(1);

@@ -152,6 +152,11 @@
   "software": {{ site.data.i18n[lang].software | default: site.data.i18n.en.software | jsonify }},
   "admin": {
     {%- if include.admin_analytics %}
+    "statement_count": {{ site.data.i18n[lang].admin.statement_count | jsonify }},
+    "statement_no_prefix": {{ site.data.i18n[lang].admin.statement_no_prefix | jsonify }},
+    "statement_invalid": {{ site.data.i18n[lang].admin.statement_invalid | jsonify }},
+    "statement_too_long": {{ site.data.i18n[lang].admin.statement_too_long | jsonify }},
+    "statement_default": {{ site.data.i18n[lang].admin.statement_default | jsonify }},
     "tableRows": {{ site.data.i18n[lang].admin.tableRows | default: site.data.i18n.en.admin.tableRows | jsonify }},
     "tableRowsAll": {{ site.data.i18n[lang].admin.tableRowsAll | default: site.data.i18n.en.admin.tableRowsAll | jsonify }},
     "tableCounts": {{ site.data.i18n[lang].admin.tableCounts | default: site.data.i18n.en.admin.tableCounts | jsonify }},

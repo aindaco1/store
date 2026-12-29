@@ -61,7 +61,7 @@ Current Settings sections:
 - Post-event email: compact timing/compliance, bilingual mission, destination, and balanced support URL/amount groups plus a sandboxed preview that automatically follows unsaved values, renders the delivered email styling, and switches enabled sample events between English and Spanish.
 - Brand & SEO: logo, footer logo, favicon, default social image, X handle, social image alt text, same-as links, and merchant return policy controls for Product/Organization JSON-LD.
 - Canonical URLs: production site URL and production Worker URL.
-- Checkout: Stripe publishable key.
+- Checkout includes the Stripe publishable key and the [card statement name](PAYMENT_PROCESSOR.md#card-statement-name).
 - Pricing: sales tax rate, default tip percent, and max tip percent.
 - Tax: tax provider, origin country, regional origin behavior, New Mexico GRT API base, and ZIP.TAX API base.
 - Shipping: origin, fallback fee, default shipping option, USPS settings, cache TTLs, and cooldowns.

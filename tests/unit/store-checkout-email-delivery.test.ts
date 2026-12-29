@@ -55,7 +55,9 @@ describe('Store checkout email delivery', () => {
     vi.unstubAllGlobals();
   });
 
-  it('creates Stripe PaymentIntents without delegating receipt email delivery to Stripe', async () => {
+  it.each([['My Shop', 'MY SHOP'], ['', null], ['123*', null]])(
+    'uses the published store name "%s" on paid orders without delegating receipt delivery',
+    async (configured, expected) => {
     const storeState = new MockKVNamespace();
     const ratelimit = new MockKVNamespace();
     let stripeBody = '';
@@ -94,12 +96,14 @@ describe('Store checkout email delivery', () => {
         },
         preferredLang: 'en'
       })
-    }), baseEnv(storeState, ratelimit) as any, { waitUntil: vi.fn() } as any);
+    }), { ...baseEnv(storeState, ratelimit), CARD_STATEMENT_NAME: configured } as any, { waitUntil: vi.fn() } as any);
 
     expect(response.status).toBe(200);
     const params = new URLSearchParams(stripeBody);
     expect(params.get('metadata[email]')).toBe('buyer@example.com');
     expect(params.has('receipt_email')).toBe(false);
+    expect(params.get('statement_descriptor_suffix')).toBe(expected);
+    expect(params.has('statement_descriptor')).toBe(false);
   });
 
   it('notifies effective super admins for confirmed orders and records per-recipient delivery state', async () => {

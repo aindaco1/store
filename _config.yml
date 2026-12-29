@@ -80,6 +80,7 @@ email:
     newsletter_url: "https://dustwave.xyz/newsletter.html?utm_source=dust_wave_shop&utm_medium=email&utm_campaign=post_event_followup&utm_content=newsletter"
 payments:
   reconciliation_enabled: true
+  statement_descriptor_suffix: "DW STORE"
 admin:
   production_site_url: https://shop.dustwave.xyz
   production_worker_url: https://checkout.dustwave.xyz
@@ -315,6 +316,7 @@ sass:
   sass_dir: assets/partials
   load_paths:
     - shared/dust-wave-platform/packages/design-core/styles
+    - shared/dust-wave-platform/packages/admin-shell/src
   style: compressed
 collections:
   products:

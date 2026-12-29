@@ -21,6 +21,28 @@ Store is not a wallet, deferred payment system, marketplace ledger, or bank-like
 
 Stripe receipt emails are intentionally suppressed for Store PaymentIntents. Store sends customer order confirmations and super-admin order notifications through the Resend email path so totals, localization, and fulfillment links stay in one controlled system.
 
+## Card statement name
+
+A super admin can open **Settings → Checkout → Card statement name**.
+The preview combines the active Stripe account prefix with one recognizable
+name for the entire paid order, including orders with several items. Avoid
+customer names and item details on a shared card. Banks may shorten the text.
+Publish to update `payments.statement_descriptor_suffix` in `_config.yml`.
+The initial name is `DW STORE`. Clear it to use the account's own default.
+
+The counter measures the editable suffix. Use A–Z, numbers, spaces or
+hyphens and include a letter. The Worker trims and uppercases the name.
+If the account read fails, the editor allows 10 characters. With a known
+prefix the limit is 22 minus its length and the two characters in `* `.
+Recheck the preview when changing Stripe accounts. No prefix or secret
+belongs in the store configuration.
+
+`npm run sync:worker-config` mirrors the published value to
+`CARD_STATEMENT_NAME`. Both order paths add the suffix to new PaymentIntents.
+The checkout coordinator reuses its saved parameters for a repeat attempt.
+Free orders and setup sessions need no suffix. The card name has no effect
+on totals, receipts, reconciliation or account settings.
+
 ## Engineering Principles
 
 Payment code should optimize for boring correctness over cleverness.

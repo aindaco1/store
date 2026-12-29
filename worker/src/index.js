@@ -82,6 +82,9 @@ import { PAY_WHAT_YOU_WANT, normalizeProductPricing } from './product-pricing.js
 import { buildStoreEventFollowupEmailMessage, sendAdminUserCreatedEmail, sendStoreAbandonedCartEmail, sendStoreEventFollowupEmail, sendStoreEventReminderEmail, sendStoreOrderAdminNotificationEmail, sendStoreOrderEmail, sendStoreOrderLookupEmail } from './email.js';
 import { emailOutboxEnabled, enqueueEmailOutbox, isEmailOutboxRecipientSuppressed, processEmailOutbox, processResendWebhook, suppressPromotionalEmail, verifyResendWebhook } from './email-outbox.js';
 import { CHECKOUT_ATTEMPT_PATTERN } from './checkout-policy.js';
+import {
+  cardStatementFields, cardStatementSettings, guaranteedLength, normalizeCardSuffix, readCardPrefix
+} from '../../shared/dust-wave-platform/packages/worker-core/src/card-statement.js';
 import { verifyStripeSignature, DEFAULT_STRIPE_API_VERSION } from './stripe.js';
 import { createStoreStripeClient, recordStripeProcessorEvent, storeReconciliationBreak } from './payment-integrity.js';
 import { reconcileIndexedStorePayments, STORE_PAYMENT_RECONCILIATION_STATE_KEY } from './store-payment-reconciliation.js';
@@ -14964,8 +14967,9 @@ async function handleStoreCartValidate(request, env) {
   }, status, env);
 }
 
-function buildStorePaymentIntentParams(orderDraft, orderToken, orderHash) {
+function buildStorePaymentIntentParams(orderDraft, orderToken, orderHash, env) {
   return {
+    ...cardStatementFields(env.CARD_STATEMENT_NAME),
     amount: orderDraft.totals.totalCents,
     currency: orderDraft.currency.toLowerCase(),
     automatic_payment_methods: {
@@ -15224,7 +15228,7 @@ async function handleStoreCheckoutIntent(request, env, ctx = null) {
     const result = await callStoreInventoryCoordinator(env, '/checkout-pay', {
       attemptId, order, counts, inventory: await buildStoreCatalogInventorySnapshot(env),
       selection: await storeCheckoutSelection(draftResult.validation.items), publishableKey,
-      params: buildStorePaymentIntentParams(orderDraft, orderToken, orderHash)
+      params: buildStorePaymentIntentParams(orderDraft, orderToken, orderHash, env)
     });
     if (result.success && abandonedCartReminder) queueAbandonedCheckoutFollowupQuietly(ctx, env, { ...order, status: STORE_ORDER_STATUS_PAYMENT_PENDING });
     invalidateAdminStoreOrderScanCache(env, ctx);
@@ -15373,7 +15377,7 @@ async function handleStoreCheckoutIntent(request, env, ctx = null) {
     intent: 'create',
     valueTime: pendingOrderDraft.valueTime || pendingOrderDraft.createdAt
   });
-  const paymentIntentParams = buildStorePaymentIntentParams(orderDraft, orderToken, orderHash);
+  const paymentIntentParams = buildStorePaymentIntentParams(orderDraft, orderToken, orderHash, env);
   let paymentIntent;
   try {
     paymentIntent = await stripe.paymentIntents.create(paymentIntentParams, {
@@ -16763,6 +16767,10 @@ const ADMIN_SETTING_LOCALIZATIONS = {
       'Audit log': 'Registro de auditoría'
     },
     fields: {
+      'payments.statement_descriptor_suffix': {
+        label: 'Nombre en el estado de cuenta',
+        help: 'Un nombre para todos los pedidos con tarjeta. Déjalo en blanco para usar el nombre de la cuenta de Stripe. El banco puede acortarlo.'
+      },
       'platform.favicon_path': {
         label: 'Favicon',
         help: 'Icono pequeno que aparece en la pestana del navegador. Usa una imagen cuadrada simple para mejor compatibilidad.'
@@ -16951,6 +16959,10 @@ const ADMIN_PLATFORM_SETTING_SCHEMA = new Map([
   ['seo.merchant_return_policy.return_method', { label: 'Return method', input: 'select', options: ADMIN_RETURN_METHOD_OPTIONS, layoutGroup: 'brand-return-policy', visibleWhen: { path: 'seo.merchant_return_policy.return_policy_category', value: 'https://schema.org/MerchantReturnFiniteReturnWindow' }, help: 'Return method represented in merchant listing structured data when returns are permitted.' }],
   ['platform.site_url', { label: 'Production site URL', input: 'url', layoutGroup: 'canonical-urls' }],
   ['platform.worker_url', { label: 'Production Worker URL', input: 'url', layoutGroup: 'canonical-urls' }],
+  ['payments.statement_descriptor_suffix', {
+    label: 'Card statement name', input: 'card-statement',
+    help: 'One name for all card orders. Leave blank to use the Stripe account default. Banks may shorten the preview.'
+  }],
   ['checkout.stripe_publishable_key', { label: 'Stripe publishable key', input: 'stripe-publishable-key' }],
   ['pricing.sales_tax_rate', { label: 'Sales Tax Rate', type: 'number', input: 'percent', min: 0, step: 0.0001, displayMultiplier: 100, submitDivisor: 100, layoutGroup: 'pricing-percentages' }],
   ['pricing.default_tip_percent', { label: 'Default Platform Tip Percent', type: 'number', input: 'percent', min: 0, step: 1, layoutGroup: 'pricing-percentages' }],
@@ -17757,6 +17769,13 @@ async function handleAdminPlanUsage(request, env) {
   }, 200, env);
 }
 
+async function adminCardStatementSettings(env) {
+  const secret = getStripeKey(env);
+  const prefix = /^sk_(?:test|live)_smoke$/i.test(secret) ? ''
+    : await readCardPrefix(secret, { stripeVersion: DEFAULT_STRIPE_API_VERSION });
+  return cardStatementSettings(prefix);
+}
+
 async function handleAdminSettings(request, env) {
   const auth = await requireAdminSession(request, env, 'settings:read');
   if (!auth.ok) return auth.response;
@@ -17832,7 +17851,8 @@ async function handleAdminSettings(request, env) {
         ['Production Worker URL', canonicalWorkerBase, editableAdminSetting('platform.worker_url')]
       ]),
       adminSettingsSection('Checkout', [
-        ['Stripe publishable key', env.STRIPE_PUBLISHABLE_KEY || '', editableAdminSetting('checkout.stripe_publishable_key')]
+        ['Stripe publishable key', env.STRIPE_PUBLISHABLE_KEY || '', editableAdminSetting('checkout.stripe_publishable_key')],
+        ['Card statement name', env.CARD_STATEMENT_NAME || '', editableAdminSetting('payments.statement_descriptor_suffix', 'string', adminLang)]
       ]),
       adminSettingsSection('Pricing', [
         ['Sales Tax Rate', env.SALES_TAX_RATE, editableAdminSetting('pricing.sales_tax_rate', 'number')],
@@ -17953,6 +17973,7 @@ async function handleAdminSettings(request, env) {
 
   return privateJsonResponse({
     user: auth.user,
+    ...(auth.user.role === 'super_admin' && { cardStatement: await adminCardStatementSettings(env) }),
     scope: auth.user.role === 'super_admin' ? 'platform' : 'store',
     sections,
     writeBudget: adminReadBudget(),
@@ -18484,6 +18505,12 @@ function normalizeAdminUsers(value, schema = {}) {
 
 function normalizeAdminSettingsValue(value, schema = {}) {
   const label = schema.label || 'Value';
+  if (schema.input === 'card-statement') {
+    const suffix = normalizeCardSuffix(value);
+    return suffix === null
+      ? { ok: false, error: `${label} must contain a letter and use only A–Z, numbers, spaces and hyphens.` }
+      : { ok: true, value: suffix };
+  }
   if (schema.type === 'boolean') {
     if (value === true || value === 'true') return { ok: true, value: true };
     if (value === false || value === 'false') return { ok: true, value: false };
@@ -18811,6 +18838,15 @@ async function validateAdminSettingsChanges(request, env, body = {}, options = {
       value: normalizedValue.value
     });
   });
+
+  const longer = normalized.filter(change =>
+    change.path === 'payments.statement_descriptor_suffix' && change.value.length > guaranteedLength);
+  if (longer.length) {
+    const { maxLength } = await adminCardStatementSettings(env);
+    if (longer.some(change => change.value.length > maxLength)) {
+      errors.push(`Card statement name must be at most ${maxLength} characters.`);
+    }
+  }
 
   return {
     ok: errors.length === 0,
