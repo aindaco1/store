@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import worker from '../../worker/src/index.js';
 import {
   createAdminLoginUrl, getEffectiveAdminUsers, handleAdminAuthExchange,
@@ -41,6 +41,61 @@ async function signIn(env: ReturnType<typeof environment>, email: string) {
 }
 
 describe('Store admin isolation from a shared Pool namespace', () => {
+  it('publishes the normalized name and can clear it without changing other payment settings', async () => {
+    const env = { ...environment(), ADMIN_LOCAL_REPO_WRITES_ENABLED: 'true',
+      ADMIN_LOCAL_REPO_SERVICE: 'http://127.0.0.1:8799', ADMIN_LOCAL_REPO_TOKEN: 'fixture' };
+    const headers = await signIn(env, 'owner@example.com');
+    let content = 'payments:\n  reconciliation_enabled: true\n  statement_descriptor_suffix: "OLD"\n';
+    const repo = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+      const path = new URL(String(url)).pathname;
+      if (path === '/read') return Response.json({ content, sha: 'fixture' });
+      if (path === '/write') content = JSON.parse(String(init?.body)).content;
+      else if (path !== '/rebuild') throw new Error('Unexpected provider call');
+      return Response.json({ ok: true });
+    });
+    try {
+      for (const value of [' my shop ', '']) {
+        const response = await worker.fetch(new Request(env.WORKER_BASE + '/admin/settings/publish', {
+          method: 'POST', headers, body: JSON.stringify({ changes: [{ path: 'payments.statement_descriptor_suffix', value }] })
+        }), env as any, {} as any);
+        expect(response.status).toBe(200);
+        expect(content).toContain('reconciliation_enabled: true');
+        expect(content).toContain('statement_descriptor_suffix: "' + value.trim().toUpperCase() + '"');
+      }
+    } finally {
+      repo.mockRestore();
+    }
+  });
+
+  it('reads the active account prefix and enforces the suffix budget on the server', async () => {
+    const env = { ...environment(), STRIPE_SECRET_KEY_TEST: 'sk_test_example', CARD_STATEMENT_NAME: 'EXAMPLE' };
+    const headers = await signIn(env, 'owner@example.com');
+    const path = 'payments.statement_descriptor_suffix';
+    const account = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json({
+      settings: { card_payments: { statement_descriptor_prefix: 'TEST NAME' } }
+    }));
+    try {
+      const settings = await worker.fetch(new Request(env.WORKER_BASE + '/admin/settings?preferredLang=es', { headers }), env as any, {} as any);
+      const data = await settings.json() as any;
+      expect(data.cardStatement).toMatchObject({ prefix: 'TEST NAME', maxLength: 11 });
+      expect(data.sections.flatMap((section: any) => section.rows).find((row: any) => row.path === path))
+        .toMatchObject({ input: 'card-statement', rawValue: 'EXAMPLE', label: 'Nombre en el estado de cuenta' });
+      const preview = (value: string) => worker.fetch(new Request(env.WORKER_BASE + '/admin/settings/preview', {
+        headers, method: 'POST', body: JSON.stringify({ changes: [{ path, value }] })
+      }), env as any, {} as any);
+      expect((await preview('')).status).toBe(200);
+      expect((await preview('123*')).status).toBe(422);
+      expect((await preview('123')).status).toBe(422);
+      expect((await preview('MY NEW SHOP')).status).toBe(200);
+      expect((await preview('MY NEW SHOP2')).status).toBe(422);
+      account.mockImplementation(async () => new Response(null, { status: 403 }));
+      expect((await preview('MY NEW SHOP')).status).toBe(422);
+      expect((await preview('MY SHOP')).status).toBe(200);
+    } finally {
+      account.mockRestore();
+    }
+  });
+
   it('ignores Pool users and never overwrites their campaign assignments', async () => {
     const env = environment();
     const pool = JSON.stringify({ users: [

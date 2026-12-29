@@ -261,6 +261,11 @@ admin:
   rsvp_move_question_down: "Bajar la pregunta %{number}"
   rsvp_remove_question_number: "Quitar la pregunta %{number}"
   rsvp_remove_choice_number: "Quitar la opción %{number}"
+  statement_count: "%{used} / %{max} caracteres"
+  statement_no_prefix: "Prefijo de Stripe no disponible"
+  statement_invalid: "Incluye al menos una letra. Usa solo letras de la A a la Z sin acentos, números, espacios y guiones."
+  statement_too_long: "Acorta el nombre para el estado de cuenta."
+  statement_default: "Nombre de la cuenta de Stripe"
   tableRows: "Filas"
   tableRowsAll: "Todas"
   tableCounts:

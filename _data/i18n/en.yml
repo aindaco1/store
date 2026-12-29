@@ -261,6 +261,11 @@ admin:
   rsvp_move_question_down: "Move down: question %{number}"
   rsvp_remove_question_number: "Remove question %{number}"
   rsvp_remove_choice_number: "Remove choice %{number}"
+  statement_count: "%{used} / %{max} characters"
+  statement_no_prefix: "Stripe prefix unavailable"
+  statement_invalid: "Include a letter. Use only A–Z, numbers, spaces and hyphens."
+  statement_too_long: "Shorten the card statement name."
+  statement_default: "Stripe account default"
   tableRows: "Rows"
   tableRowsAll: "All"
   tableCounts:

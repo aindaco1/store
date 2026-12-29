@@ -4,9 +4,9 @@ import { describe, expect, it } from 'vitest';
 
 const repositoryRoot = process.cwd();
 const platformRoot = `${repositoryRoot}/shared/dust-wave-platform`;
-const expectedCommit = '4d3100258a24089e4e8dbdf305b84403099371ef';
+const expectedCommit = '0d6d2ac462bf639745e735b52ab001e6f3ae45f6';
 const packages = {
-  "admin-shell": "0.34.0",
+  "admin-shell": "0.35.0",
   "build-core": "0.3.0",
   "coupon-core": "0.1.0",
   "design-core": "0.4.0",
@@ -21,7 +21,7 @@ const packages = {
   "tax-core": "0.6.0",
   "test-core": "0.9.0",
   "timed-text": "0.12.0",
-  "worker-core": "0.28.0"
+  "worker-core": "0.29.0"
 };
 
 function readJson(relativePath: string) {
@@ -31,7 +31,7 @@ function readJson(relativePath: string) {
 describe('shared platform pin', () => {
   it('uses the reviewed immutable checkout, gitlink, remote and package versions', () => {
     assertConsumerPin({ root: repositoryRoot, expectedCommit, packages });
-    expect(readJson('shared/dust-wave-platform/package.json').version).toBe('0.98.0');
+    expect(readJson('shared/dust-wave-platform/package.json').version).toBe('0.99.0');
     expect(readFileSync('.gitmodules', 'utf8')).not.toMatch(/^\s*branch\s*=/m);
   });
 
@@ -50,6 +50,10 @@ describe('shared platform pin', () => {
       'packages/tax-core/data/open-us-tax.json',
       'packages/tax-core/data/state-rates.json',
       'packages/tax-core/src/state-rates.js',
+      'packages/worker-core/src/card-statement.js',
+      'packages/worker-core/src/card-statement-browser.js',
+      'packages/admin-shell/src/card-statement-browser.js',
+      'packages/admin-shell/src/_card-statement.scss',
       'packages/admin-shell/src/field-help-browser.js',
       'packages/admin-shell/src/table-rows-browser.js',
       'packages/admin-shell/src/multi-item-input-browser.js',

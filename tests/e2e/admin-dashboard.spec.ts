@@ -462,6 +462,7 @@ async function routeAdminWorker(page: any, options: { role?: AdminRole; productS
         user,
         scope: role === 'super_admin' ? 'platform' : 'store',
         campaigns: [],
+        cardStatement: { prefix: 'TEN LETTER', maxLength: 10 },
         sections: role === 'super_admin' ? storeSettingsSections(params.preferredLang || 'en') : [],
         writeBudget: { readOnly: true, kvWritesExpected: 0 }
       });
@@ -942,6 +943,12 @@ function storeSettingsSections(lang = 'en') {
     rows: [
       settingsRow({ label: 'Production site URL', value: 'https://shop.dustwave.xyz', rawValue: 'https://shop.dustwave.xyz', editable: true, path: 'platform.site_url', type: 'string', input: 'url' }),
       settingsRow({ label: 'Production Worker URL', value: 'https://checkout.dustwave.xyz', rawValue: 'https://checkout.dustwave.xyz', editable: true, path: 'platform.worker_url', type: 'string', input: 'url' })
+    ]
+  }, {
+    title: 'Checkout',
+    rows: [
+      settingsRow({ label: 'Card statement name', value: 'STORE', rawValue: 'STORE', editable: true,
+        path: 'payments.statement_descriptor_suffix', type: 'string', input: 'card-statement' })
     ]
   }, {
     title: 'Pricing',
@@ -3909,6 +3916,36 @@ test.describe('Admin Dashboard', () => {
       await expect(editor).toHaveCount(0);
     });
   }
+
+  test('previews a store-wide card name, rejects invalid edits and allows clearing it', async ({ page }) => {
+    const calls = await routeAdminWorker(page);
+    await gotoDomReady(page, '/admin/?admin_login=statement-name');
+    await expect(page.locator('#admin-app')).toBeVisible();
+    await selectAdminSection(page, 'Settings');
+    await selectSettingsSection(page, 'Checkout');
+    const field = page.getByRole('textbox', { name: 'Card statement name' });
+    const preview = page.locator('.admin-settings__statement');
+    const publish = page.locator('#admin-settings-publish');
+    await expect(preview).toContainText('TEN LETTER* STORE');
+    await field.fill('wc burners');
+    await expect(preview).toContainText('TEN LETTER* WC BURNERS');
+    await expect(preview).toContainText('10 / 10 characters');
+    await field.fill('whole card burners');
+    await expect(field).toHaveAttribute('aria-invalid', 'true');
+    await publish.click();
+    await expect(field).toBeFocused();
+    expect(calls.settingsPublish).toHaveLength(0);
+    await field.clear();
+    await expect(preview).toContainText('Stripe account default');
+    await publish.click();
+    await expect.poll(() => calls.settingsPublish.length).toBe(1);
+    expect(calls.settingsPublish[0].changes).toEqual([{ path: 'payments.statement_descriptor_suffix', value: '' }]);
+    await expect(publish).toBeDisabled();
+    await selectSettingsSection(page, 'Pricing');
+    await selectSettingsSection(page, 'Checkout');
+    await expect(field).toHaveValue('');
+    await expect(preview).toContainText('Stripe account default');
+  });
 
   test('shared image removal clears settings without deleting library media', async ({ page }) => {
     const calls = await routeAdminWorker(page);
