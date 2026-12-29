@@ -67,6 +67,10 @@ Regenerate Worker config and the catalog snapshot after product edits:
 npm run sync:worker-config
 ```
 
+The Worker uses `CARD_STATEMENT_NAME` for the [card statement name](PAYMENT_PROCESSOR.md#card-statement-name).
+The six settings under `analytics` stay in `_config.yml` because the Worker does not read them.
+Cloudflare counts text variables and secrets together, so check both before adding another binding.
+
 Storefront taxonomy labels and filter order live in `_config.yml` under `storefront.collections` and `storefront.categories`.
 
 Current taxonomy rules:
