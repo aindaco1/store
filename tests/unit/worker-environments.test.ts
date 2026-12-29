@@ -26,6 +26,13 @@ describe('Store Worker environments', () => {
     }
   });
 
+  it('mirrors the statement name without unused analytics text bindings', () => {
+    for (const vars of [config.vars, config.env.dev.vars]) {
+      expect(typeof vars.CARD_STATEMENT_NAME).toBe('string');
+      expect(Object.keys(vars).filter(key => key.startsWith('ANALYTICS_'))).toEqual([]);
+    }
+  });
+
   it('does not spoof Cloudflare-owned client headers during remote smoke checks', () => {
     const paymentSmoke = fs.readFileSync(path.join(root, 'scripts', 'release-payment-smoke.mjs'), 'utf8');
     const workerSmoke = fs.readFileSync(path.join(root, 'scripts', 'test-worker.sh'), 'utf8');

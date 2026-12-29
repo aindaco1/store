@@ -98,12 +98,6 @@ TOP_LEVEL_ORDER = [
   'USPS_QUOTE_CACHE_TTL_SECONDS',
   'USPS_FAILURE_COOLDOWN_SECONDS',
   'USPS_RATE_LIMIT_COOLDOWN_SECONDS',
-  'ANALYTICS_PROVIDER',
-  'ANALYTICS_MEASUREMENT_ID',
-  'ANALYTICS_DASHBOARD_URL',
-  'ANALYTICS_REPORT_TIMEZONE',
-  'ANALYTICS_INCLUDE_TEST_ORDERS',
-  'ANALYTICS_EXPORT_PRODUCT_ROWS',
   'MARKETING_DEFAULT_UTM_SOURCE',
   'MARKETING_DEFAULT_UTM_MEDIUM',
   'MARKETING_DEFAULT_UTM_CAMPAIGN',
@@ -205,12 +199,6 @@ DEV_ENV_ORDER = [
   'USPS_QUOTE_CACHE_TTL_SECONDS',
   'USPS_FAILURE_COOLDOWN_SECONDS',
   'USPS_RATE_LIMIT_COOLDOWN_SECONDS',
-  'ANALYTICS_PROVIDER',
-  'ANALYTICS_MEASUREMENT_ID',
-  'ANALYTICS_DASHBOARD_URL',
-  'ANALYTICS_REPORT_TIMEZONE',
-  'ANALYTICS_INCLUDE_TEST_ORDERS',
-  'ANALYTICS_EXPORT_PRODUCT_ROWS',
   'MARKETING_DEFAULT_UTM_SOURCE',
   'MARKETING_DEFAULT_UTM_MEDIUM',
   'MARKETING_DEFAULT_UTM_CAMPAIGN',
@@ -425,7 +413,6 @@ def build_mirror_values(config, existing)
   checkout = config['checkout'] || {}
   cache = config['cache'] || {}
   performance = config['performance'] || {}
-  analytics = config['analytics'] || {}
   marketing = config['marketing'] || {}
   add_ons = config['add_ons'] || {}
   seo_return_policy = seo['merchant_return_policy'] || {}
@@ -504,12 +491,6 @@ def build_mirror_values(config, existing)
     'USPS_QUOTE_CACHE_TTL_SECONDS' => usps.key?('quote_cache_ttl_seconds') ? format_int(usps['quote_cache_ttl_seconds']) : existing['USPS_QUOTE_CACHE_TTL_SECONDS'],
     'USPS_FAILURE_COOLDOWN_SECONDS' => usps.key?('failure_cooldown_seconds') ? format_int(usps['failure_cooldown_seconds']) : existing['USPS_FAILURE_COOLDOWN_SECONDS'],
     'USPS_RATE_LIMIT_COOLDOWN_SECONDS' => usps.key?('rate_limit_cooldown_seconds') ? format_int(usps['rate_limit_cooldown_seconds']) : existing['USPS_RATE_LIMIT_COOLDOWN_SECONDS'],
-    'ANALYTICS_PROVIDER' => analytics.key?('provider') ? analytics['provider'].to_s : existing['ANALYTICS_PROVIDER'],
-    'ANALYTICS_MEASUREMENT_ID' => analytics.key?('measurement_id') ? analytics['measurement_id'].to_s : existing['ANALYTICS_MEASUREMENT_ID'],
-    'ANALYTICS_DASHBOARD_URL' => analytics.key?('dashboard_url') ? analytics['dashboard_url'].to_s : existing['ANALYTICS_DASHBOARD_URL'],
-    'ANALYTICS_REPORT_TIMEZONE' => analytics.key?('report_timezone') ? analytics['report_timezone'].to_s : existing['ANALYTICS_REPORT_TIMEZONE'],
-    'ANALYTICS_INCLUDE_TEST_ORDERS' => analytics.key?('include_test_orders') ? (analytics['include_test_orders'] ? 'true' : 'false') : existing['ANALYTICS_INCLUDE_TEST_ORDERS'],
-    'ANALYTICS_EXPORT_PRODUCT_ROWS' => analytics.key?('export_product_rows') ? (analytics['export_product_rows'] ? 'true' : 'false') : existing['ANALYTICS_EXPORT_PRODUCT_ROWS'],
     'MARKETING_DEFAULT_UTM_SOURCE' => marketing.key?('default_utm_source') ? marketing['default_utm_source'].to_s : existing['MARKETING_DEFAULT_UTM_SOURCE'],
     'MARKETING_DEFAULT_UTM_MEDIUM' => marketing.key?('default_utm_medium') ? marketing['default_utm_medium'].to_s : existing['MARKETING_DEFAULT_UTM_MEDIUM'],
     'MARKETING_DEFAULT_UTM_CAMPAIGN' => marketing.key?('default_utm_campaign') ? marketing['default_utm_campaign'].to_s : existing['MARKETING_DEFAULT_UTM_CAMPAIGN'],
